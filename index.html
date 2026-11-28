@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=82,H=(185+B*47)%360;
+(function(){var B=83,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 function ap(h,sa){sa=sa==null?75:sa;var c=[hx(h,sa,12),hx(h,sa*.87,22),hx(h,sa*.93,36),hx(h,sa*.77,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -279,6 +279,12 @@ body.app .mob .pg.l-hud .pc.next::before,body.app .mob .pg.l-hud .pc.next::after
 .t2tick,.t2run,.t2seg{font-size:clamp(1.2rem,min(6.4vh,5.6vw),4rem)!important;line-height:1!important}
 .t2idq{width:clamp(54px,11vh,96px)!important;align-items:center!important}
 .t2idq .t2id{font-size:clamp(.55rem,min(1.1vh,1vw),.85rem)!important;width:100%;text-align:center;line-height:1.1;margin-top:1px}
+.ph2name{flex:1;text-align:center;color:var(--acc1,#e0b84c)!important;font-size:min(6.4vw,11vh)!important;text-shadow:0 2px 10px #000c!important;margin:0}
+.ph2c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.5vh;text-align:center}
+.ph2t{font-size:min(4.4vw,8vh);font-weight:600;opacity:.95;text-shadow:0 2px 8px #000b}
+.ph2big{font-size:min(20vw,34vh);font-weight:800;line-height:1;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 4px 18px #000d}
+.ph2ar{font-size:min(5.6vw,9vh);direction:rtl;line-height:1.6;color:#fff}
+.ph2fr{font-size:min(3.4vw,5.6vh);opacity:.92;max-width:88vw}
 </style>
 </head>
 <body>
@@ -347,12 +353,13 @@ function phase(){
   return {k:'main'};
 }
 function showPhase(x){
+  if(x.k==='phones'){$('#app').innerHTML='<div style="position:fixed;inset:0;background:#000"></div>';return}
+  const ov=tvIsPreset()?'linear-gradient(rgba(0,0,0,0),rgba(0,0,0,0))':'linear-gradient(rgba(6,47,58,.78),rgba(3,14,18,.94))';
   let c='';
-  if(x.k==='adhan') c=`<h2>${tx('adhan')}</h2><div class="big">${PN(x.p)}</div>${x.p==='Fajr'?'<div class="ar">الصَّلاةُ خَيْرٌ مِنَ النَّوْم</div><p>Essalatu khayrun mina ennawm</p>':''}`;
-  else if(x.k==='iqama') c=`<h2>${tx('iqamaIn').replace('{p}',PN(x.p))}</h2><div class="big">${x.left}</div>`;
-  else if(x.k==='phones') c=`<div class="big">📵</div><h2>${tx('phones')}</h2><p>${PN(x.p)}</p>`;
-  else {const a=ATHKAR[Math.floor(Date.now()/15000)%ATHKAR.length]; c=`<h2>${tx('athkarT')}</h2><div class="ar">${a.ar}</div><p>${a.fr}</p>`;}
-  $('#app').innerHTML=`<div class="tv ph"><h1>${esc(M.name)}</h1>${c}</div>`;
+  if(x.k==='adhan'){c=`<div class="ph2t">${tx('adhan')}</div><div class="ph2big">${PN(x.p)}</div>`+(x.p==='Fajr'?'<div class="ph2ar">الصَّلاةُ خَيْرٌ مِنَ النَّوْم</div>':'')}
+  else if(x.k==='iqama'){c=`<div class="ph2t">${tx('iqamaIn').replace('{p}',PN(x.p))}</div><div class="ph2big">${x.left}</div>`}
+  else {const a=ATHKAR[Math.floor(Date.now()/15000)%ATHKAR.length];c=`<div class="ph2t">${tx('athkarT')}</div><div class="ph2ar">${a.ar}</div><p class="ph2fr">${a.fr}</p>`}
+  $('#app').innerHTML=`<div class="tv2 ph2" style="--photo:${tvBg()};--ov:${ov};${tvVars()}"><header class="t2h"><h1 class="ph2name">${esc(M.name)}${M.city?' – '+esc(M.city):''}</h1></header><section class="ph2c">${c}</section></div>`;
 }
 function hhmm(t,add){const [h,m]=t.split(':').map(Number),x=h*60+m+add;return String(Math.floor(x/60)%24).padStart(2,'0')+':'+String(x%60).padStart(2,'0')}
 function qiblaBearing(lat,lng){const r=Math.PI/180,f1=lat*r,f2=21.4225*r,dl=(39.8262-lng)*r;
