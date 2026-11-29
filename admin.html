@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=86,H=(185+B*47)%360;
+(function(){var B=87,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 var c=[hx(H,75,12),hx(H,65,22),hx(H,70,36),hx(H,58,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -101,12 +101,25 @@ let U=null;
 let CLAIM=new URLSearchParams(location.search).get('claim');
 async function init(){const {data}=await sb.auth.getSession();U=data.session?.user;U?(CLAIM?edit():list()):login();}
 
+function otpScreen(email){RE=()=>otpScreen(email);
+  app.innerHTML=LB()+`<h1>Attawqit</h1><p>Un code à 6 chiffres vient d’être envoyé à <b>${esc(email)}</b>. Saisis-le pour activer ton compte.</p><label>Code de confirmation</label><input id="otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" style="letter-spacing:.4em;font-size:1.3rem;text-align:center"><button id="ov">Valider le code</button><button id="or" class="alt">Renvoyer le code</button><button id="ob" class="alt">Retour</button>`;
+  $('#ov').onclick=async()=>{const t=($('#otp').value||'').replace(/\D/g,'');if(t.length!==6)return msg('Le code doit comporter 6 chiffres.');
+    const {error}=await sb.auth.verifyOtp({email,token:t,type:'signup'});
+    if(error){const r=await sb.auth.verifyOtp({email,token:t,type:'email'});if(r.error)return msg('Code incorrect ou expiré. Demande un nouveau code.');}
+    init()};
+  $('#or').onclick=async()=>{const {error}=await sb.auth.resend({type:'signup',email});msg(error?error.message:'Nouveau code envoyé. Vérifie aussi tes spams.')};
+  $('#ob').onclick=()=>login();
+}
 function login(){RE=login;
-  app.innerHTML=LB()+`<h1>Attawqit</h1><p>${ta('title')}</p><label>${ta('email')}</label><input id="e" type="email"><label>${ta('pwd')}</label><input id="p" type="password"><button id="in">${ta('login')}</button><button id="up" class="alt">${ta('signup')}</button>`;
-  $('#in').onclick=async()=>{const {error}=await sb.auth.signInWithPassword({email:v('e'),password:$('#p').value});error?msg(error.message):init()};
-  $('#up').onclick=async()=>{const {data,error}=await sb.auth.signUp({email:v('e'),password:$('#p').value});
-    if(error) return msg(error.message);
-    data.session?init():msg(ta('created'))};
+  app.innerHTML=LB()+`<h1>Attawqit</h1><p>${ta('title')}</p><label>${ta('email')}</label><input id="e" type="email"><label>${ta('pwd')}</label><input id="p" type="password"><button id="in">${ta('login')}</button><button id="up" class="alt">${ta('signup')}</button><p style="color:var(--mute);font-size:.85rem">Mot de passe : 8 caractères minimum. Pour créer un compte, un code de confirmation sera envoyé par e-mail.</p>`;
+  $('#in').onclick=async()=>{const email=v('e');const {error}=await sb.auth.signInWithPassword({email,password:$('#p').value});
+    if(error){if(/not confirmed|confirm/i.test(error.message))return otpScreen(email);return msg(error.message)}init()};
+  $('#up').onclick=async()=>{const email=v('e'),pwd=$('#p').value;
+    if(!email)return msg('Indique ton adresse e-mail.');
+    if((pwd||'').length<8)return msg('Le mot de passe doit comporter au moins 8 caractères.');
+    const {data,error}=await sb.auth.signUp({email,password:pwd});
+    if(error)return msg(error.message);
+    data.session?init():otpScreen(email)};
 }
 
 {const AY={"fr": {"searchAdd": "Rechercher et ajouter une mosquée", "searchM": "Rechercher ma mosquée", "goSearch": "Chercher", "notFound": "Ta mosquée n’est pas dans la liste ?", "createManual": "La créer à la main", "manageThis": "Gérer cette mosquée", "alreadyReg": "Déjà inscrite sur Attawqit", "searching": "Recherche en cours…", "cityNF": "Ville introuvable. Vérifie l’orthographe et le pays.", "noResult": "Aucune mosquée trouvée près de cette ville."}, "en": {"searchAdd": "Search and add a mosque", "searchM": "Find my mosque", "goSearch": "Search", "notFound": "Your mosque is not in the list?", "createManual": "Create it manually", "manageThis": "Manage this mosque", "alreadyReg": "Already registered on Attawqit", "searching": "Searching…", "cityNF": "City not found. Check the spelling and the country.", "noResult": "No mosque found near this city."}, "ar": {"searchAdd": "البحث عن مسجد وإضافته", "searchM": "البحث عن مسجدي", "goSearch": "بحث", "notFound": "مسجدك غير موجود في القائمة؟", "createManual": "إنشاؤه يدويًا", "manageThis": "إدارة هذا المسجد", "alreadyReg": "مسجّلة بالفعل في Attawqit", "searching": "جارٍ البحث…", "cityNF": "لم يتم العثور على المدينة. تحقق من الإملاء والبلد.", "noResult": "لم يتم العثور على مساجد قرب هذه المدينة."}, "de": {"searchAdd": "Moschee suchen und hinzufügen", "searchM": "Meine Moschee finden", "goSearch": "Suchen", "notFound": "Deine Moschee ist nicht in der Liste?", "createManual": "Manuell erstellen", "manageThis": "Diese Moschee verwalten", "alreadyReg": "Bereits auf Attawqit registriert", "searching": "Suche läuft…", "cityNF": "Stadt nicht gefunden. Prüfe die Schreibweise und das Land.", "noResult": "Keine Moschee in der Nähe dieser Stadt gefunden."}, "es": {"searchAdd": "Buscar y añadir una mezquita", "searchM": "Buscar mi mezquita", "goSearch": "Buscar", "notFound": "¿Tu mezquita no está en la lista?", "createManual": "Crearla a mano", "manageThis": "Gestionar esta mezquita", "alreadyReg": "Ya registrada en Attawqit", "searching": "Buscando…", "cityNF": "Ciudad no encontrada. Revisa la ortografía y el país.", "noResult": "No se encontró ninguna mezquita cerca de esta ciudad."}, "pt": {"searchAdd": "Pesquisar e adicionar uma mesquita", "searchM": "Procurar a minha mesquita", "goSearch": "Pesquisar", "notFound": "A tua mesquita não está na lista?", "createManual": "Criá-la manualmente", "manageThis": "Gerir esta mesquita", "alreadyReg": "Já registada no Attawqit", "searching": "A pesquisar…", "cityNF": "Cidade não encontrada. Verifica a ortografia e o país.", "noResult": "Nenhuma mesquita encontrada perto desta cidade."}, "tr": {"searchAdd": "Cami ara ve ekle", "searchM": "Camimi bul", "goSearch": "Ara", "notFound": "Camin listede yok mu?", "createManual": "Elle oluştur", "manageThis": "Bu camiyi yönet", "alreadyReg": "Attawqit’te zaten kayıtlı", "searching": "Aranıyor…", "cityNF": "Şehir bulunamadı. Yazımı ve ülkeyi kontrol edin.", "noResult": "Bu şehrin yakınında cami bulunamadı."}};Object.keys(TXA).forEach(l=>Object.assign(TXA[l],AY[l]))}
