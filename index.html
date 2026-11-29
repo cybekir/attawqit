@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=84,H=(185+B*47)%360;
+(function(){var B=86,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 function ap(h,sa){sa=sa==null?75:sa;var c=[hx(h,sa,12),hx(h,sa*.87,22),hx(h,sa*.93,36),hx(h,sa*.77,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -285,6 +285,10 @@ body.app .mob .pg.l-hud .pc.next::before,body.app .mob .pg.l-hud .pc.next::after
 .ph2big{font-size:min(20vw,34vh);font-weight:800;line-height:1;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 4px 18px #000d}
 .ph2ar{font-size:min(5.6vw,9vh);direction:rtl;line-height:1.6;color:#fff}
 .ph2fr{font-size:min(3.4vw,5.6vh);opacity:.92;max-width:88vw}
+/* Halo : la prière en cours garde sa couleur, le texte reste lisible sans fond noir */
+body.app .mob .pg.l-halo .pc.next>*{background:none!important;border-radius:0!important;box-shadow:none!important}
+body.app .mob .pg.l-halo .pc.next span,body.app .mob .pg.l-halo .pc.next b,body.app .mob .pg.l-halo .pc.next small,body.app .mob .pg.l-halo .pc.next i{color:#2a1a05!important;text-shadow:none!important}
+body.app .mob .pg.l-halo .pc.next .bl{color:#2a1a05!important}
 </style>
 </head>
 <body>
@@ -353,7 +357,7 @@ function phase(){
   return {k:'main'};
 }
 function showPhase(x){
-  if(x.k==='phones'){const msg=(tx('phones')&&tx('phones')!=='phones')?tx('phones'):'Éteignez vos portables';$('#app').innerHTML=`<div class="tv2 ph2" style="--photo:none;--ov:linear-gradient(rgba(0,0,0,.97),rgba(0,0,0,.97));${tvVars()}"><header class="t2h"><h1 class="ph2name">${esc(M.name)}${M.city?' – '+esc(M.city):''}</h1></header><section class="ph2c"><div class="ph2big" style="font-size:min(9vw,15vh)">${esc(msg)}</div></section></div>`;return}
+  if(x.k==='phones'){const msg=(tx('phones')&&tx('phones')!=='phones')?tx('phones'):'Éteignez vos portables';$('#app').innerHTML=`<div class="tv2 ph2" style="--photo:none;--ov:linear-gradient(rgba(0,0,0,.97),rgba(0,0,0,.97));${tvVars()}"><header class="t2h"><h1 class="ph2name">${esc(M.name)}${M.city?' – '+esc(M.city):''}</h1></header><section class="ph2c"><svg viewBox="0 0 120 120" style="width:min(22vh,30vw);height:min(22vh,30vw)" fill="none" stroke="var(--acc1,#e0b84c)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><rect x="36" y="14" width="48" height="92" rx="9"/><line x1="58" y1="92" x2="62" y2="92"/><line x1="52" y1="26" x2="68" y2="26"/><line x1="16" y1="16" x2="104" y2="104" stroke="#ff6b6b" stroke-width="9"/></svg><div class="ph2big" style="font-size:min(9vw,15vh)">${esc(msg)}</div></section></div>`;return}
   const ov=tvIsPreset()?'linear-gradient(rgba(0,0,0,0),rgba(0,0,0,0))':'linear-gradient(rgba(6,47,58,.78),rgba(3,14,18,.94))';
   let c='';
   if(x.k==='adhan'){c=`<div class="ph2t">${tx('adhan')}</div><div class="ph2big">${PN(x.p)}</div>`+(x.p==='Fajr'?'<div class="ph2ar">الصَّلاةُ خَيْرٌ مِنَ النَّوْم</div>':'')}
