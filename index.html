@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=88,H=(185+B*47)%360;
+(function(){var B=90,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 function ap(h,sa){sa=sa==null?75:sa;var c=[hx(h,sa,12),hx(h,sa*.87,22),hx(h,sa*.93,36),hx(h,sa*.77,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -581,7 +581,22 @@ async function searchCity(){const city=$('#qc').value.trim(),cc=$('#qk').value,n
     nl.innerHTML=`<div class="glass">${tx('cityNF')}</div>`;return}
   const near=r=>(r||[]).map(m=>{m.d=km(p.lat,p.lng,m.lat,m.lng);return m}).filter(m=>m.d<=60).sort((a,b)=>a.d-b.d);
   LASTCITY=p;const rs=await smartRows(p,r=>{const n=near(r);if(n.length)renderRows(n,true)});const fin=near(rs);
-  if(fin.length)renderRows(fin,true);else nl.innerHTML=`<div class="glass">Aucune mosquée trouvée à ${esc(city)} (dans un rayon de 60 km). Vérifie l’orthographe ou ajoute la mosquée si elle n’est pas encore listée.</div>`}
+  if(fin.length){renderRows(fin,true);return}
+  // Recherche directe dans toute la ville (zone administrative OpenStreetMap)
+  nl.innerHTML=`<div class="glass">${tx('searching')}</div>`;
+  // Méthode Gemini : zone géographique de la ville (Nominatim), puis Overpass sur cette zone (lieux de culte + bâtiments mosquée), puis recherches de noms
+  let bb=null;try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+enc(city+', '+cc));const a=await r.json();if(Array.isArray(a)&&a[0]&&Array.isArray(a[0].boundingbox)){const[s0,n0,w0,e0]=a[0].boundingbox.map(Number);const pl=Math.max(0.03,(n0-s0)*0.15),pg=Math.max(0.03,(e0-w0)*0.15);bb=[s0-pl,w0-pg,n0+pl,e0+pg]}}catch(e){}
+  const sc=bb?`(${bb[0].toFixed(5)},${bb[1].toFixed(5)},${bb[2].toFixed(5)},${bb[3].toFixed(5)})`:`(area.a)`;
+  const pre=bb?'':'[out:json][timeout:45];area["ISO3166-1"="'+cc+'"][admin_level=2]->.a;';
+  const q=`[out:json][timeout:45];${pre}(node["amenity"="place_of_worship"]["religion"="muslim"]${sc};way["amenity"="place_of_worship"]["religion"="muslim"]${sc};relation["amenity"="place_of_worship"]["religion"="muslim"]${sc};node["building"="mosque"]${sc};way["building"="mosque"]${sc};relation["building"="mosque"]${sc};);out center tags;`;
+  let nomExtra=[];try{for(const qt of ['mosquée '+city+' '+cname(cc),'masjid '+city+' '+cname(cc),'مسجد '+city+' '+cname(cc)]){const r=await fetch(`https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=50&q=${enc(qt)}&accept-language=${LG()}`);const a=await r.json();if(Array.isArray(a))nomExtra=nomExtra.concat(a.map(x=>nomRow(x,cc)).filter(Boolean));await sleep(1000)}}catch(e){}
+  let j=null;try{j=await ovp(q,30000)}catch(e){}
+  const rows=[...((j&&j.elements)||[]).map(e=>osmRow(e,cc)),...nomExtra].filter(Boolean);
+  const ref=p;rows.forEach(m=>{m.d=km(ref.lat,ref.lng,m.lat,m.lng)});
+  const found=rows.filter(m=>m.d<=60).sort((a,b)=>a.d-b.d);
+  if(found.length){renderRows(found,true);return}
+  const err=(SRCERR&&SRCERR.length)?'<br><small>Détail : '+esc(SRCERR.join(' ; '))+'</small>':'';
+  nl.innerHTML=`<div class="glass">Aucune mosquée trouvée à ${esc(city)} (rayon de 60 km). Vérifie l’orthographe, ou ajoute la mosquée si elle n’est pas encore listée.${err}</div>`}
 async function findNear(){const nl=$('#nl');nl.innerHTML=`<div class="glass">${tx('searching')}</div>`;let p;
   try{p=PR.pos=await getPos();savePR()}catch(e){nl.innerHTML=`<div class="glass">${geoMsg(e)}</div>`;return}
   const rs=await smartRows(p,r=>{if(r.length)renderRows(r)});renderRows(rs)}
@@ -674,7 +689,7 @@ function notifHTML(){const nf=PR.nf,sw=(on,js)=>`<span class="sw ${on?'on':''}" 
   ${file?`<p style="font-size:.9rem">🎵 ${esc(PR.sndName)} <button class="opt" onclick="removeSound()">${tx('removeFile')}</button></p>`:''}
   <p><button class="opt on" onclick="testAdhan()">${tx('testAdhan')}</button></p></div>`}
 // ============ Accueil : scan de la base, puis scan OpenStreetMap + ajout automatique ============
-const MIRR=['https://overpass.kumi.systems/api/interpreter','https://overpass-api.de/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
+const MIRR=['https://maps.mail.ru/osm/tools/overpass/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass-api.de/api/interpreter'];
 let OVMS=14000;
 function osmRow(el,cc){const t=el.tags||{},lat=el.lat??(el.center&&el.center.lat),lng=el.lon??(el.center&&el.center.lon);if(lat==null||lng==null)return null;
   const city=t['addr:city']||t['addr:town']||t['addr:village']||t['addr:suburb']||null;
