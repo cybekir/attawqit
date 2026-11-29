@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=91,H=(185+B*47)%360;
+(function(){var B=92,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 var c=[hx(H,75,12),hx(H,65,22),hx(H,70,36),hx(H,58,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -90,4 +90,33 @@ async function home(){const r=await sb.from('app_admins').select('user_id').eq('
   <div class="card">${Object.entries(C).map(([c,v])=>`<label class="ck"><input type="checkbox" name="c" value="${c}" ${['FR','PT','DE','IT'].includes(c)?'checked':''}> ${v[0]}</label>`).join('')}<br><button id="go">Lancer l’import</button></div><pre id="log"></pre><h1>Importer une seule ville</h1><div class="card"><label>Ville</label><input id="cq" placeholder="ex. Lyon" style="width:100%;padding:10px;font:inherit;background:#ffffff1f;color:#fff;border:1px solid #ffffff44;border-radius:12px"><label>Pays</label><select id="ck" style="width:100%;padding:10px;font:inherit;border-radius:12px">${Object.entries(C).map(([c,v])=>`<option value="${c}">${v[0]}</option>`).join('')}</select><button id="goc">Importer cette ville</button></div><h1>Suggestions des utilisateurs</h1><div id="sug"></div><h1>Ajouts automatiques à vérifier</h1><div id="unv"></div>`;
   $('#go').onclick=run;$('#goc').onclick=runCity;loadSug();loadUnv()}
 init();
-</script></body></html>
+</script><hr><h2>Importer un CSV dans l’annuaire</h2><p style="color:#bbb">Fichier CSV du script Python (14 colonnes). Les mosquées sont ajoutées à l’annuaire, non vérifiées.</p><input type="file" id="csvdir" accept=".csv,.txt" style="display:block;margin:8px 0"><button id="csvgo">Importer le CSV</button><pre id="csvlog" style="white-space:pre-wrap;font-size:.85rem"></pre>
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const out=msg=>{$('csvlog').textContent+=msg+'\n'};
+  function splitLine(line,sep){const r=[];let cur='',q=false;for(let i=0;i<line.length;i++){const c=line[i];
+    if(c==='"'){if(q&&line[i+1]==='"'){cur+='"';i++}else q=!q}else if(c===sep&&!q){r.push(cur);cur=''}else cur+=c}r.push(cur);return r}
+  function parse(text){const lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(l=>l.trim());if(lines.length<2)return[];
+    const sep=(lines[0].match(/;/g)||[]).length>(lines[0].match(/,/g)||[]).length?';':',';
+    const head=splitLine(lines[0],sep).map(h=>h.trim().toLowerCase());
+    return lines.slice(1).map(l=>{const v=splitLine(l,sep);const o={};head.forEach((h,i)=>o[h]=(v[i]??'').trim());return o})}
+  $('csvgo').onclick=async()=>{
+    const f=$('csvdir').files[0];if(!f)return out('Choisis un fichier CSV.');
+    $('csvlog').textContent='';out('Lecture du fichier…');
+    const rows=parse(await f.text());
+    const ok=rows.filter(r=>r.osm_id&&r.name&&isFinite(parseFloat(r.lat))&&isFinite(parseFloat(r.lng)));
+    out(rows.length+' ligne(s) lue(s), '+ok.length+' valide(s) (identifiant, nom, latitude et longitude).');
+    if(!ok.length)return;
+    const now=new Date().toISOString();
+    const data=ok.map(r=>({osm_id:r.osm_id,name:r.name.slice(0,200),address:r.address||null,city:r.city||null,postcode:r.postcode||null,country:(r.country||'').toUpperCase()||null,lat:parseFloat(r.lat),lng:parseFloat(r.lng),phone:r.phone||null,website:r.website||null,claimed_mosque_id:null,imported_at:r.imported_at||now,source:r.source||'csv',verified:false}));
+    let done=0;
+    for(let i=0;i<data.length;i+=500){const part=data.slice(i,i+500);
+      const res=await sb.from('mosque_directory').upsert(part,{onConflict:'osm_id'});
+      if(res.error){out('Erreur : '+res.error.message);return}
+      done+=part.length;out('Enregistré : '+done+'/'+data.length)}
+    out('Terminé. Les mosquées sont dans l’annuaire (à vérifier dans la liste « à vérifier »).');
+  };
+})();
+</script>
+</body></html>
