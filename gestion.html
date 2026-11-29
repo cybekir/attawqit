@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=100,H=(185+B*47)%360;
+(function(){var B=101,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 var c=[hx(H,75,12),hx(H,65,22),hx(H,70,36),hx(H,58,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -99,7 +99,7 @@ function yearDays(y){const a=[];for(let d=new Date(Date.UTC(y,0,1));d.getUTCFull
 let U=null;
 
 let CLAIM=new URLSearchParams(location.search).get('claim');
-async function init(){const {data}=await sb.auth.getSession();U=data.session?.user;U?(CLAIM?edit():list()):login();}
+async function init(){const {data}=await sb.auth.getSession();U=data.session?.user;U?(CLAIM?claimScreen():list()):login();}
 
 function otpScreen(email){RE=()=>otpScreen(email);
   app.innerHTML=LB()+`<h1>Attawqit</h1><p>Un code à 6 chiffres vient d’être envoyé à <b>${esc(email)}</b>. Saisis-le pour activer ton compte.</p><label>Code de confirmation</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" autocomplete="one-time-code" style="letter-spacing:.4em;font-size:1.3rem;text-align:center"><button id="ov">Valider le code</button><button id="or" class="alt">Renvoyer le code</button><button id="ob" class="alt">Retour</button>`;
@@ -214,7 +214,7 @@ async function list(){RE=list;
   const {data,error}=await sb.from('mosque_users').select('status,mosques(id,name,city)').eq('user_id',U.id);
   if(error) return msg(error.message);
   const ms=data.map(r=>Object.assign({},r.mosques,{pending:r.status==='pending'})).filter(m=>m.id);
-  app.innerHTML=LB()+`<p style="opacity:.5;font-size:.75rem">Espace mosquée · v50</p><h1>${ta('mymosques')}</h1>${ms.map(m=>`<div class="card"><label style="cursor:pointer"><input type="checkbox" class="selm" data-cid="${m.id}" style="width:auto;margin-right:8px"><b>${esc(m.name)}</b></label><br>${esc(m.city)}<br>${m.pending?'<p style="color:#ffe9a8">Votre mosquée sera validée dès qu’elle sera vérifiée par l’administrateur du site.</p>':''}<button data-id="${m.id}">${ta('manage')}</button></div>`).join('')||`<p>${ta('nomosque')}</p>`}<button id="srch">🔍 ${ta('searchAdd')}</button><button id="new" class="alt">${ta('addm')}</button><button id="out" class="alt">${ta('logout')}</button>`;
+  app.innerHTML=LB()+`<p style="opacity:.5;font-size:.75rem">Espace mosquée · v50</p><h1>${ta('mymosques')}</h1>${ms.map(m=>`<div class="card"><label style="cursor:pointer"><input type="checkbox" class="selm" data-cid="${m.id}" style="width:auto;margin-right:8px"><b>${esc(m.name)}</b></label><br>${esc(m.city)}<br>${m.pending?'<p style="color:#ffe9a8">Votre mosquée sera validée dès qu’elle sera vérifiée par l’administrateur du site.</p>':''}${m.pending?'':`<button data-id="${m.id}">${ta('manage')}</button>`}</div>`).join('')||`<p>${ta('nomosque')}</p>`}<button id="srch">🔍 ${ta('searchAdd')}</button><button id="new" class="alt">${ta('addm')}</button><button id="out" class="alt">${ta('logout')}</button>`;
   document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>edit(b.dataset.id));
   $('#srch').onclick=searchScreen;
   if(ms.length){const sb2=document.createElement('button');sb2.className='alt';sb2.style.cssText='margin-top:14px;border-color:#ff8a8a;color:#ff8a8a';sb2.textContent='Supprimer les mosquées cochées';app.appendChild(sb2);
@@ -222,6 +222,20 @@ async function list(){RE=list;
    $('#new').onclick=()=>{CLAIM=null;edit()}; $('#out').onclick=async()=>{await sb.auth.signOut();init()};
 }
 
+async function claimScreen(){const osm=CLAIM;app.innerHTML=LB()+'<p>Enregistrement de ta demande…</p>';
+  const d=(await sb.from('mosque_directory').select('*').eq('osm_id',osm).single()).data;
+  if(!d){CLAIM=null;return msg('Mosquée introuvable dans l’annuaire.')}
+  if(d.claimed_mosque_id){CLAIM=null;return msg('Cette mosquée est déjà revendiquée par un gestionnaire. Contacte l’administrateur du site.')}
+  let cn=d.country;try{cn=new Intl.DisplayNames(['fr'],{type:'region'}).of(d.country)}catch(e){}
+  const row={name:d.name,address:d.address||'',city:d.city||'',postal_code:d.postcode||'',country:cn||'',lat:d.lat,lng:d.lng,phone:d.phone||null,website:d.website||null,slug:slugify(d.name+' '+(d.city||''))||'mosquee-'+Date.now(),updated_at:new Date().toISOString()};
+  const r=await sb.from('mosques').insert(row).select().single();
+  if(r.error)return msg(r.error.message);
+  const c=await sb.rpc('claim_directory',{p_osm:osm,p_mosque:r.data.id});
+  CLAIM=null;try{history.replaceState(null,'',location.pathname)}catch(e){}
+  if(c.error)return msg(c.error.message);
+  app.innerHTML=LB()+`<h1>Félicitations, vous êtes connecté !</h1><div class="card"><b>${esc(d.name)}</b><p>${esc(d.city||'')}</p><p>Ta demande de gestion est enregistrée. Ta mosquée sera validée dès qu’elle sera vérifiée par l’administrateur du site. Tu pourras alors la gérer.</p></div><button id="gm">Mes mosquées</button>`;
+  $('#gm').onclick=()=>list();
+}
 async function edit(id){RE=()=>edit(id);
   let m={country:'France'}, s={}, a=[], claimNote=false;
   if(!id&&CLAIM){const d=(await sb.from('mosque_directory').select('*').eq('osm_id',CLAIM).single()).data;
