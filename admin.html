@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=98,H=(185+B*47)%360;
+(function(){var B=102,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 var c=[hx(H,75,12),hx(H,65,22),hx(H,70,36),hx(H,58,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -146,7 +146,7 @@ init();
     const r=await sb.rpc('list_managers');
     if(r.error){box.textContent='Erreur : '+r.error.message;return}
     const rows=r.data||[];const pend=rows.filter(x=>x.status==='pending'),act=rows.filter(x=>x.status!=='pending');
-    const card=(x,btns)=>'<div style="border:1px solid #ffffff33;border-radius:14px;padding:12px;margin:8px 0"><b>'+esc(x.mosque_name||'')+'</b><br><small>'+esc(x.email||x.user_id)+'</small><div style="margin-top:8px">'+btns(x)+'</div></div>';
+    const card=(x,btns)=>'<div style="border:1px solid #ffffff33;border-radius:14px;padding:12px;margin:8px 0"><b>'+esc(x.mosque_name||'')+'</b><br><small>'+esc([x.first_name,x.last_name].filter(Boolean).join(' ')||'(nom non renseigné)')+(x.phone?' · '+esc(x.phone):'')+'</small><br><small>'+esc(x.email||x.user_id)+'</small><div style="margin-top:8px">'+btns(x)+'</div></div>';
     const bt=(x,a,label,cls)=>'<button class="'+cls+'" data-a="'+a+'" data-m="'+x.mosque_id+'" data-u="'+x.user_id+'">'+label+'</button>';
     box.innerHTML='<h3 style="color:#ffe9a8">En attente de validation ('+pend.length+')</h3>'+
       (pend.map(x=>card(x,y=>bt(y,'valider','Valider','')+bt(y,'refuser','Refuser','alt'))).join('')||'<p>Aucune demande en attente.</p>')+

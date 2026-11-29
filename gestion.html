@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=101,H=(185+B*47)%360;
+(function(){var B=102,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 var c=[hx(H,75,12),hx(H,65,22),hx(H,70,36),hx(H,58,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -111,13 +111,14 @@ function otpScreen(email){RE=()=>otpScreen(email);
   $('#ob').onclick=()=>login();
 }
 function login(){RE=login;
-  app.innerHTML=LB()+`<h1>Attawqit</h1><p>${ta('title')}</p><label>${ta('email')}</label><input id="e" type="email"><label>${ta('pwd')}</label><input id="p" type="password"><button id="in">${ta('login')}</button><button id="up" class="alt">${ta('signup')}</button><p style="color:var(--mute);font-size:.85rem">Mot de passe : 8 caractères minimum. Pour créer un compte, un code de confirmation sera envoyé par e-mail.</p>`;
+  app.innerHTML=LB()+`<h1>Attawqit</h1><p>${ta('title')}</p><label>${ta('email')}</label><input id="e" type="email"><label>${ta('pwd')}</label><input id="p" type="password"><label>Prénom (pour créer un compte)</label><input id="fn"><label>Nom (pour créer un compte)</label><input id="ln"><label>Téléphone (pour créer un compte)</label><input id="tel" type="tel"><button id="in">${ta('login')}</button><button id="up" class="alt">${ta('signup')}</button><p style="color:var(--mute);font-size:.85rem">Mot de passe : 8 caractères minimum. Pour créer un compte, un code de confirmation sera envoyé par e-mail.</p>`;
   $('#in').onclick=async()=>{const email=v('e');const {error}=await sb.auth.signInWithPassword({email,password:$('#p').value});
     if(error){if(/not confirmed|confirm/i.test(error.message))return otpScreen(email);return msg(error.message)}init()};
   $('#up').onclick=async()=>{const email=v('e'),pwd=$('#p').value;
     if(!email)return msg('Indique ton adresse e-mail.');
     if((pwd||'').length<8)return msg('Le mot de passe doit comporter au moins 8 caractères.');
-    const {data,error}=await sb.auth.signUp({email,password:pwd});
+    const fnv=(v('fn')||'').trim(),lnv=(v('ln')||'').trim(),telv=(v('tel')||'').trim();if(!fnv||!lnv||!telv)return msg('Prénom, nom et téléphone sont obligatoires pour créer un compte.');
+    const {data,error}=await sb.auth.signUp({email,password:pwd,options:{data:{first_name:fnv,last_name:lnv,phone:telv}}});
     if(error)return msg(error.message);
     data.session?init():otpScreen(email)};
 }
