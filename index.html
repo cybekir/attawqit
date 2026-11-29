@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=98,H=(185+B*47)%360;
+(function(){var B=103,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 function ap(h,sa){sa=sa==null?75:sa;var c=[hx(h,sa,12),hx(h,sa*.87,22),hx(h,sa*.93,36),hx(h,sa*.77,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -584,7 +584,7 @@ async function searchCity(){const city=$('#qc').value.trim(),cc=$('#qk').value,n
     nl.innerHTML=`<div class="glass">${tx('cityNF')}</div>`;return}
   const near=r=>(r||[]).map(m=>{m.d=km(p.lat,p.lng,m.lat,m.lng);return m}).filter(m=>m.d<=60).sort((a,b)=>a.d-b.d);
   LASTCITY=p;const rs=await smartRows(p,r=>{const n=near(r);if(n.length)renderRows(n,true)});const fin=near(rs);
-  if(fin.length){renderRows(fin,true);return}
+  if(fin.length)renderRows(fin,true);
   // Recherche directe dans toute la ville (zone administrative OpenStreetMap)
   nl.innerHTML=`<div class="glass">${tx('searching')}</div>`;
   // Méthode Gemini : zone géographique de la ville (Nominatim), puis Overpass sur cette zone (lieux de culte + bâtiments mosquée), puis recherches de noms
@@ -597,7 +597,8 @@ async function searchCity(){const city=$('#qc').value.trim(),cc=$('#qk').value,n
   const rows=[...((j&&j.elements)||[]).map(e=>osmRow(e,cc)),...nomExtra].filter(Boolean);
   const ref=p;rows.forEach(m=>{m.d=km(ref.lat,ref.lng,m.lat,m.lng)});
   const found=rows.filter(m=>m.d<=60).sort((a,b)=>a.d-b.d);
-  if(found.length){renderRows(found,true);return}
+  const merged=[];[...fin,...found].forEach(m=>{if(!merged.some(x=>x.osm_id===m.osm_id||(km(x.lat,x.lng,m.lat,m.lng)<.05&&sameName(x.name,m.name))))merged.push(m)});merged.sort((x,y)=>(x.d||0)-(y.d||0));
+  if(merged.length){renderRows(merged,true);return}
   const err=(SRCERR&&SRCERR.length)?'<br><small>Détail : '+esc(SRCERR.join(' ; '))+'</small>':'';
   nl.innerHTML=`<div class="glass">Aucune mosquée trouvée à ${esc(city)} (rayon de 60 km). Vérifie l’orthographe, ou ajoute la mosquée si elle n’est pas encore listée.${err}</div>`}
 async function findNear(){const nl=$('#nl');nl.innerHTML=`<div class="glass">${tx('searching')}</div>`;let p;
@@ -782,8 +783,8 @@ async function geocode(city,cc){const C=String(cc||'').toUpperCase(),lc=C.toLowe
 const flagOf=c=>String.fromCodePoint(...[...String(c).toUpperCase()].map(x=>0x1F1E6+x.charCodeAt(0)-65));
 function welcomeHTML(){return `<div class="wl"><div class="lgb"><b>🕌</b><small>ATTAWQIT</small></div><h1>${tx('wTitle')}</h1><p>${tx('wText')}</p>
   <button class="big" onclick="autoFind()">📍 ${tx('wFind')}</button>
-  <div id="wcity"><input id="wq" placeholder="${esc(tx('cityPh'))}" style="${inpStyle}" onkeydown="if(event.key==='Enter')wCitySearch()"></div>
   <div class="wsel"><select id="wk" onchange="cityDraw()">${CTRY.map(c=>`<option value="${c}" ${c===(PR.cc||'FR')?'selected':''}>${flagOf(c)} ${esc(cname(c))}</option>`).join('')}</select></div>
+<div id="wcity"><input id="wq" placeholder="${esc(tx('cityPh'))}" style="${inpStyle}" onkeydown="if(event.key==='Enter')wCitySearch()"></div>
   <button id="wgo" class="big" onclick="wCitySearch()">🔍 ${tx('goSearch')}</button>
   <div id="wst"></div><div id="wres" style="text-align:start"></div><div id="wsrc"></div></div>`}
 function cityDraw(){const k=$('#wk');if(k)PR.cc=k.value;savePR()}
