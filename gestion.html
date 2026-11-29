@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=106,H=(185+B*47)%360;
+(function(){var B=108,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 var c=[hx(H,75,12),hx(H,65,22),hx(H,70,36),hx(H,58,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -119,8 +119,14 @@ function otpScreen(email){RE=()=>otpScreen(email);
   $('#or').onclick=async()=>{const {error}=await sb.auth.resend({type:'signup',email});msg(error?error.message:'Nouveau code envoyé. Utilise uniquement le DERNIER e-mail reçu : les codes précédents ne sont plus valides.')};
   $('#ob').onclick=()=>login();
 }
+async function chosenBanner(){const box=document.getElementById('chosen');if(!box)return;
+  const cl=CLAIM,rq=new URLSearchParams(location.search).get('req');let name='',city='';
+  try{if(cl){const d=(await sb.from('mosque_directory').select('name,city').eq('osm_id',cl).single()).data;if(d){name=d.name;city=d.city||''}}
+      else if(rq){const d=(await sb.from('mosques').select('name,city').eq('id',rq).single()).data;if(d){name=d.name;city=d.city||''}}}catch(e){}
+  if(name)box.innerHTML='<div style="background:#ffffff1a;border:1px solid #ffffff44;border-radius:14px;padding:10px 12px;margin:0 0 12px"><b>Mosquée choisie : '+esc(name)+(city?' – '+esc(city):'')+'</b><br><small>Crée ton compte ci-dessous : la mosquée sera réservée à ton compte et validée par l’administrateur.</small></div>';
+}
 function login(){RE=login;
-  app.innerHTML=LB()+`<h1 style="margin:4px 0">Attawqit</h1><p style="margin:4px 0 10px">Espace mosquée</p>
+  app.innerHTML=LB()+`<div id="chosen"></div><h1 style="margin:4px 0">Attawqit</h1><p style="margin:4px 0 10px">Espace mosquée</p>
   <div style="background:#ffffff12;border-radius:18px;padding:14px">
   <p style="margin:0 0 10px;font-size:.92rem">Si vous êtes responsable d’une mosquée, veuillez remplir ce formulaire pour vous inscrire.</p>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
@@ -135,6 +141,7 @@ function login(){RE=login;
   <div style="margin-top:8px"><button id="in">${ta('login')}</button><button id="up" class="alt">Créer un compte</button></div>
   <p style="font-size:.8rem;opacity:.75;margin:8px 0 0">Un code de confirmation sera envoyé à votre e-mail pour activer le compte.</p>
   </div>`;
+  chosenBanner();
   $('#in').onclick=async()=>{const email=v('e');const {error}=await sb.auth.signInWithPassword({email,password:$('#p').value});
     if(error){if(/not confirmed|confirm/i.test(error.message))return otpScreen(email);return msg(error.message)}init()};
   $('#up').onclick=async()=>{const email=v('e'),pwd=$('#p').value;
@@ -164,7 +171,8 @@ function searchScreen(){RE=searchScreen;
   <select id="sk">${CTRYA.map(c=>`<option value="${c}" ${c==='FR'?'selected':''}>${esc(cnameA(c))}</option>`).join('')}</select>
   <button id="sgo">${ta('goSearch')}</button></div><div id="sres"></div>
   <div class="card">${ta('notFound')}<br><button id="manual" class="alt">${ta('createManual')}</button></div>`;
-  $('#back').onclick=e=>{e.preventDefault();list()};$('#manual').onclick=()=>{CLAIM=null;edit()};$('#sgo').onclick=doSearch;
+  $('#back').onclick=e=>{e.preventDefault();list()};
+  if(id&&$('#pub'))$('#pub').onclick=async()=>{const r=await sb.from('mosques').update({show_on_map:true}).eq('id',id);msg(r.error?r.error.message:'Fiche publiée : elle est maintenant visible du public.')};$('#manual').onclick=()=>{CLAIM=null;edit()};$('#sgo').onclick=doSearch;
   $('#sc').addEventListener('keydown',e=>{if(e.key==='Enter')doSearch()})}
 async function doSearch(){const city=v('sc'),cc=v('sk'),out=$('#sres');if(!city)return;out.innerHTML=`<div class="card">${ta('searching')}</div>`;let p;
   try{const j=await(await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(city)}&countrycodes=${cc.toLowerCase()}&accept-language=${AL}`)).json();if(!j[0])throw 0;p={lat:+j[0].lat,lng:+j[0].lon}}
@@ -251,7 +259,7 @@ async function claimScreen(){const osm=CLAIM;app.innerHTML=LB()+'<p>Enregistreme
   if(!d){CLAIM=null;return msg('Mosquée introuvable dans l’annuaire.')}
   if(d.claimed_mosque_id){CLAIM=null;return msg('Cette mosquée est déjà revendiquée par un gestionnaire. Contacte l’administrateur du site.')}
   let cn=d.country;try{cn=new Intl.DisplayNames(['fr'],{type:'region'}).of(d.country)}catch(e){}
-  const row={name:d.name,address:d.address||'',city:d.city||'',postal_code:d.postcode||'',country:cn||'',lat:d.lat,lng:d.lng,phone:d.phone||null,website:d.website||null,slug:slugify(d.name+' '+(d.city||''))||'mosquee-'+Date.now(),updated_at:new Date().toISOString()};
+  const row={name:d.name,address:d.address||'',city:d.city||'',postal_code:d.postcode||'',country:cn||'',lat:d.lat,lng:d.lng,phone:d.phone||null,website:d.website||null,slug:slugify(d.name+' '+(d.city||''))||'mosquee-'+Date.now(),show_on_map:false,updated_at:new Date().toISOString()};
   const r=await sb.from('mosques').insert(row).select().single();
   if(r.error)return msg(r.error.message);
   const c=await sb.rpc('claim_directory',{p_osm:osm,p_mosque:r.data.id});
@@ -300,7 +308,7 @@ async function edit(id){RE=()=>edit(id);
   <h2>${ta('display')}</h2><div id="bgmgr" style="margin:8px 0 16px"></div>
   <label>${ta('screenLang')}</label><select id="dl">${[['fr','Français'],['en','English'],['ar','العربية'],['de','Deutsch'],['es','Español'],['pt','Português'],['tr','Türkçe']].map(([c,n])=>`<option value="${c}" ${((s.display||{}).lang||'fr')===c?'selected':''}>${n}</option>`).join('')}</select>
   <label>${ta('hfmt')}</label><select id="dh"><option value="24" ${(s.display||{}).h12?'':'selected'}>24 h</option><option value="12" ${(s.display||{}).h12?'selected':''}>12 h (AM/PM)</option></select>
-  <button id="save">${ta('save')}</button>${id?'<button id="delm" class="alt" style="margin-top:18px;border-color:#ff8a8a;color:#ff8a8a">Supprimer cette mosquée</button>':''}
+  <button id="save">${ta('save')}</button>${id?'<button id="pub" class="alt" style="margin-top:8px">Valider et publier la fiche</button><p style="font-size:.8rem;opacity:.75">Tant que la fiche n’est pas publiée, elle n’apparaît pas au public.</p>':''}${id?'<button id="delm" class="alt" style="margin-top:18px;border-color:#ff8a8a;color:#ff8a8a">Supprimer cette mosquée</button>':''}
   ${id?`<h2>${ta('calTitle')}</h2><p style="color:var(--mute)">Choisis le calcul automatique (par angle du soleil) ou importe ton propre fichier CSV. Les horaires sont enregistrés dans la base : l’écran les lit même sans internet.</p>
   <div id="csvBox"><label>${ta('csvLabel')}</label><input type="file" id="csv" accept=".csv,.txt">
   <button id="impcsv">${ta('csvImport')}</button><button class="alt" id="tpl">${ta('csvTpl')}</button></div><p id="st"></p>`:''}
