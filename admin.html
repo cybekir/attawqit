@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=102,H=(185+B*47)%360;
+(function(){var B=105,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 var c=[hx(H,75,12),hx(H,65,22),hx(H,70,36),hx(H,58,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -99,7 +99,7 @@ async function runCity(){if(busy)return;const city=$('#cq').value.trim(),cc=$('#
     if(rows.length){const r=await sb.from('mosque_directory').upsert(rows,{onConflict:'osm_id'});log(r.error?'  ✘ '+r.error.message:'✔ '+rows.length+' mosquées enregistrées')}
   }catch(er){log('  ✘ '+er.message)}finally{busy=false;$('#goc').disabled=false}}
 async function init(){const {data}=await sb.auth.getSession();U=data.session&&data.session.user;U?home():login()}
-function login(){const ao0=document.getElementById('adminOnly');if(ao0)ao0.style.display='none';app.innerHTML=`<h1>Attawqit — import des mosquées</h1><div class="card"><label>E-mail</label><input id="e" type="email"><label>Mot de passe</label><input id="p" type="password"><button id="in">Connexion</button></div>`;
+function login(){const ao0=document.getElementById('adminOnly');if(ao0)ao0.style.display='none';app.innerHTML=`<div style="text-align:center;margin:4px 0 10px"><img src="attawqit-logo.jpg" alt="Attawqit" style="width:84px;height:84px;border-radius:50%;object-fit:cover"></div><h1>Attawqit — administration du site</h1><div class="card"><label>E-mail</label><input id="e" type="email"><label>Mot de passe</label><input id="p" type="password"><button id="in">Connexion</button></div>`;
   $('#in').onclick=async()=>{const {error}=await sb.auth.signInWithPassword({email:$('#e').value.trim(),password:$('#p').value});error?alert(error.message):init()}}
 async function home(){(async()=>{const ao=document.getElementById('adminOnly');const rr=await sb.from('app_admins').select('user_id').eq('user_id',U.id);if(ao)ao.style.display=(rr.data&&rr.data.length)?'block':'none'})();
   const r=await sb.from('app_admins').select('user_id').eq('user_id',U.id);
