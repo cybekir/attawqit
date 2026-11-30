@@ -18,7 +18,7 @@ async function geoAny(q,cc){try{const r=await fetch('https://nominatim.openstree
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=131,H=(185+B*47)%360;
+(function(){var B=133,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 var c=[hx(H,75,12),hx(H,65,22),hx(H,70,36),hx(H,58,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -178,6 +178,35 @@ init();
   purge.onclick=async()=>{if(!confirm('Supprimer TOUTES les mosquées importées de l’annuaire ? Les mosquées inscrites ne sont pas touchées.'))return;
     const r=await sb.from('mosque_directory').delete({count:'exact'}).not('osm_id','is',null);alert(r.error?('Erreur : '+r.error.message):((r.count??'Toutes les')+' mosquée(s) supprimée(s).'))};
   const host=document.getElementById('adminOnly')||document.body;host.appendChild(purge);
+})();
+</script>
+<hr><h2>Ajouter une mosquée (annuaire et OpenStreetMap)</h2><p style="color:#bbb">Un seul formulaire : enregistre dans l’annuaire, et prépare les informations pour OpenStreetMap. Renseigne uniquement ce que tu as vérifié.</p><label>Nom</label><input id="fm_n" placeholder="Mosquée …"><label>Adresse (numéro et rue)</label><input id="fm_a"><label>Ville</label><input id="fm_c"><label>Code postal</label><input id="fm_p"><label>Pays (code ISO, ex. FR)</label><input id="fm_k" value="FR" maxlength="2"><label>Latitude</label><input id="fm_la" inputmode="decimal" placeholder="ex. 48.8485"><label>Longitude</label><input id="fm_lo" inputmode="decimal" placeholder="ex. 2.5530"><label>Téléphone (facultatif)</label><input id="fm_t"><label>Site web (facultatif)</label><input id="fm_w"><button id="fm_db">Enregistrer dans l’annuaire</button><button id="fm_osm" class="alt">Préparer pour OpenStreetMap</button><div id="fm_out" style="margin-top:10px"></div>
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const val=id=>($(id).value||'').trim();
+  function data(){
+    const la=parseFloat(val('fm_la')),lo=parseFloat(val('fm_lo'));
+    if(!val('fm_n'))return {err:'Le nom est obligatoire.'};
+    if(!isFinite(la)||!isFinite(lo))return {err:'Latitude et longitude sont obligatoires (nombres).'};
+    return {name:val('fm_n'),address:val('fm_a'),city:val('fm_c'),postcode:val('fm_p'),country:(val('fm_k')||'FR').toUpperCase(),lat:la,lng:lo,phone:val('fm_t'),website:val('fm_w')};
+  }
+  $('fm_db').onclick=async()=>{const d=data();if(d.err)return alert(d.err);
+    const row={osm_id:'manuel_'+Date.now(),name:d.name,address:d.address||null,city:d.city||null,country:d.country,lat:d.lat,lng:d.lng,phone:d.phone||null,website:d.website||null,verified:true,source:'manuel',imported_at:new Date().toISOString()};
+    const r=await sb.from('mosque_directory').insert(row);
+    alert(r.error?('Erreur : '+r.error.message):'Mosquée ajoutée à l’annuaire.');
+  };
+  $('fm_osm').onclick=()=>{const d=data();if(d.err)return alert(d.err);
+    const tags=['amenity=place_of_worship','religion=muslim','name='+d.name];
+    if(d.address)tags.push('addr:street='+d.address);
+    if(d.city)tags.push('addr:city='+d.city);
+    if(d.postcode)tags.push('addr:postcode='+d.postcode);
+    tags.push('addr:country='+d.country);
+    if(d.phone)tags.push('phone='+d.phone);
+    if(d.website)tags.push('website='+d.website);
+    const url='https://www.openstreetmap.org/edit#map=18/'+d.lat+'/'+d.lng;
+    $('fm_out').innerHTML='<p><b>Étiquettes à coller dans OpenStreetMap</b> (sélectionne le texte et copie-le) :</p><pre style="white-space:pre-wrap;user-select:all">'+tags.join('\n').replace(/</g,'&lt;')+'</pre><a href="'+url+'" target="_blank" rel="noopener" style="display:inline-block;padding:10px 14px;border-radius:12px;background:#fae3a5;color:#2a1a05;font-weight:700;text-decoration:none">Ouvrir OpenStreetMap à cet endroit</a><p style="font-size:.85rem;color:#bbb">Dans l’éditeur : ajoute un point, colle les étiquettes, puis enregistre sous ton compte OpenStreetMap.</p>';
+  };
 })();
 </script>
 <hr><h2>Chercher une ville (même recherche que les utilisateurs)</h2><p style="color:#bbb">Ouvre la recherche publique pour une ville, comme le ferait un utilisateur.</p><input id="vq" placeholder="Ville"><button id="vgo">Lancer la recherche</button><script>document.getElementById("vgo").onclick=()=>{const c=document.getElementById("vq").value.trim();if(c)location.href="index.html?q="+encodeURIComponent(c)+"&c=FR"};</script><hr><h2>Corriger une mosquée</h2><p style="color:#bbb">Recherche une mosquée inscrite et ouvre sa fiche comme si tu étais son gestionnaire.</p><input id="msq" placeholder="Nom ou ville"><button id="msqgo">Rechercher</button><div id="msqres" style="margin-top:10px"></div>
