@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=110,H=(185+B*47)%360;
+(function(){var B=114,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 function ap(h,sa){sa=sa==null?75:sa;var c=[hx(h,sa,12),hx(h,sa*.87,22),hx(h,sa*.93,36),hx(h,sa*.77,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -289,6 +289,25 @@ body.app .mob .pg.l-hud .pc.next::before,body.app .mob .pg.l-hud .pc.next::after
 body.app .mob .pg.l-halo .pc.next>*{background:none!important;border-radius:0!important;box-shadow:none!important}
 body.app .mob .pg.l-halo .pc.next span,body.app .mob .pg.l-halo .pc.next b,body.app .mob .pg.l-halo .pc.next small,body.app .mob .pg.l-halo .pc.next i{color:#2a1a05!important;text-shadow:none!important}
 body.app .mob .pg.l-halo .pc.next .bl{color:#2a1a05!important}
+
+/* Pastilles de couleurs alignées */
+p:has(>.pw){display:flex!important;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0 0!important}
+.pw{width:48px!important;height:48px!important;flex:0 0 48px;margin:0!important;font-size:.75rem!important}
+/* Aurore : dégradés animés */
+@keyframes auroraMove{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+body.app .mob .pg.l-aurora .pc{background:linear-gradient(135deg,#ff6ec7b3,#7b2ff7b3 30%,#00d4ffa6 65%,#00ffa3a6)!important;background-size:300% 300%;animation:auroraMove 10s ease infinite;border:1px solid #ffffff4d!important;color:#fff!important;box-shadow:0 8px 24px #00000080!important}
+body.app .mob .pg.l-aurora .pc b{text-shadow:0 2px 10px #000a}
+body.app .mob .pg.l-aurora .pc.next{outline:2px solid #fff;box-shadow:0 0 28px #ffffffaa!important}
+/* Plasma : cadre lumineux qui pulse */
+@keyframes plasmaGlow{0%,100%{box-shadow:0 0 14px #ff00c866,inset 0 0 12px #00e5ff22}50%{box-shadow:0 0 22px #00e5ff88,inset 0 0 16px #ff00c833}}
+body.app .mob .pg.l-plasma .pc{background:linear-gradient(160deg,#0b0f24,#15082e)!important;border:1px solid #ff00c855!important;color:#eaf6ff!important;animation:plasmaGlow 4s ease-in-out infinite}
+body.app .mob .pg.l-plasma .pc b{background:linear-gradient(90deg,#ff00c8,#00e5ff);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+body.app .mob .pg.l-plasma .pc.next{background:linear-gradient(160deg,#ff00c8,#5b00ff 60%,#00e5ff)!important;border-color:#fff!important}
+body.app .mob .pg.l-plasma .pc.next b{color:#fff!important;-webkit-text-fill-color:#fff}
+/* Cosmos : fond étoilé et lueur dorée */
+body.app .mob .pg.l-cosmos .pc{background:radial-gradient(circle at 30% 20%,#ffffff1a,transparent 40%),linear-gradient(170deg,#0a1030,#050714)!important;border:1px solid #ffffff22!important;color:#e6ecff!important}
+body.app .mob .pg.l-cosmos .pc b{color:#fff;text-shadow:0 0 12px #9fb8ff}
+body.app .mob .pg.l-cosmos .pc.next{background:radial-gradient(circle at 50% 0%,#ffd27a88,transparent 60%),linear-gradient(170deg,#3b2a7a,#120b33)!important;border-color:#ffd27a!important;box-shadow:0 0 26px #ffd27a66!important}
 </style>
 </head>
 <body>
@@ -589,7 +608,7 @@ async function searchCity(){const city=$('#qc').value.trim(),cc=$('#qk').value,n
   let bb=null;try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+enc(city+', '+cc));const a=await r.json();if(Array.isArray(a)&&a[0]&&Array.isArray(a[0].boundingbox)){const[s0,n0,w0,e0]=a[0].boundingbox.map(Number);const pl=Math.max(0.03,(n0-s0)*0.15),pg=Math.max(0.03,(e0-w0)*0.15);bb=[s0-pl,w0-pg,n0+pl,e0+pg]}}catch(e){}
   const sc=bb?`(${bb[0].toFixed(5)},${bb[1].toFixed(5)},${bb[2].toFixed(5)},${bb[3].toFixed(5)})`:`(area.a)`;
   const pre=bb?'':'[out:json][timeout:45];area["ISO3166-1"="'+cc+'"][admin_level=2]->.a;';
-  const q=`[out:json][timeout:45];${pre}(node["amenity"="place_of_worship"]["religion"="muslim"]${sc};way["amenity"="place_of_worship"]["religion"="muslim"]${sc};relation["amenity"="place_of_worship"]["religion"="muslim"]${sc};node["building"="mosque"]${sc};way["building"="mosque"]${sc};relation["building"="mosque"]${sc};);out center tags;`;
+  const q=`[out:json][timeout:45];${pre}(node["amenity"="place_of_worship"]["religion"="muslim"]${sc};way["amenity"="place_of_worship"]["religion"="muslim"]${sc};relation["amenity"="place_of_worship"]["religion"="muslim"]${sc};node["building"="mosque"]${sc};way["building"="mosque"]${sc};relation["building"="mosque"]${sc};node["amenity"="place_of_worship"]["name"~"mosqu|masjid|jamaa|djam|musal|mosk",i]${sc};way["amenity"="place_of_worship"]["name"~"mosqu|masjid|jamaa|djam|musal|mosk",i]${sc};node["amenity"="place_of_worship"]["religion"]["name"~"mosqu|masjid|jamaa|djam|musal|mosk",i]${sc};);out center tags;`;
   let nomExtra=[];try{for(const qt of ['mosquée '+city+' '+cname(cc),'masjid '+city+' '+cname(cc),'مسجد '+city+' '+cname(cc)]){const r=await fetch(`https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=50&q=${enc(qt)}&accept-language=${LG()}`);const a=await r.json();if(Array.isArray(a))nomExtra=nomExtra.concat(a.map(x=>nomRow(x,cc)).filter(Boolean));await sleep(1000)}}catch(e){}
   let j=null;try{j=await ovp(q,30000)}catch(e){}
   const rows=[...((j&&j.elements)||[]).map(e=>osmRow(e,cc)),...nomExtra].filter(Boolean);
@@ -636,6 +655,8 @@ const NXL={"fr": {"layNeon": "Néon", "layHalo": "Halo", "layHud": "HUD"}, "en":
 Object.keys(NXL).forEach(l=>Object.assign(TX[l],NXL[l]));
 const NXE={"fr": {"ann": "Événements", "noann": "Aucun événement pour le moment."}, "en": {"ann": "Events", "noann": "No events for now."}, "ar": {"ann": "الأحداث", "noann": "لا توجد أحداث حالياً."}, "de": {"ann": "Veranstaltungen", "noann": "Noch keine Veranstaltungen."}, "es": {"ann": "Eventos", "noann": "No hay eventos por ahora."}, "pt": {"ann": "Eventos", "noann": "Ainda não há eventos."}, "tr": {"ann": "Etkinlikler", "noann": "Şimdilik etkinlik yok."}};
 Object.keys(NXE).forEach(l=>Object.assign(TX[l],NXE[l]));
+const NXF={"fr": {"layAurora": "Aurore", "layPlasma": "Plasma", "layCosmos": "Cosmos"}, "en": {"layAurora": "Aurora", "layPlasma": "Plasma", "layCosmos": "Cosmos"}, "ar": {"layAurora": "شفق", "layPlasma": "بلازما", "layCosmos": "كون"}, "de": {"layAurora": "Aurora", "layPlasma": "Plasma", "layCosmos": "Kosmos"}, "es": {"layAurora": "Aurora", "layPlasma": "Plasma", "layCosmos": "Cosmos"}, "pt": {"layAurora": "Aurora", "layPlasma": "Plasma", "layCosmos": "Cosmos"}, "tr": {"layAurora": "Aurora", "layPlasma": "Plazma", "layCosmos": "Kozmos"}};
+Object.keys(NXF).forEach(l=>Object.assign(TX[l],NXF[l]));
 const NX6={"fr": {"more": "Afficher plus de mosquées"}, "en": {"more": "Show more mosques"}, "ar": {"more": "عرض المزيد من المساجد"}, "de": {"more": "Mehr Moscheen anzeigen"}, "es": {"more": "Mostrar más mezquitas"}, "pt": {"more": "Mostrar mais mesquitas"}, "tr": {"more": "Daha fazla cami göster"}};
 Object.keys(NX6).forEach(l=>Object.assign(TX[l],NX6[l]));
 const NX7={"fr": {"designT": "Présentation des horaires", "colorT": "Couleurs", "layGrid": "Grille", "layWide": "Cartes larges", "layList": "Liste", "layTime": "Chronologie", "layMin": "Minimal", "layGlass": "Verre"}, "en": {"designT": "Prayer times layout", "colorT": "Colors", "layGrid": "Grid", "layWide": "Wide cards", "layList": "List", "layTime": "Timeline", "layMin": "Minimal", "layGlass": "Glass"}, "ar": {"designT": "شكل عرض المواقيت", "colorT": "الألوان", "layGrid": "شبكة", "layWide": "بطاقات عريضة", "layList": "قائمة", "layTime": "خط زمني", "layMin": "بسيط", "layGlass": "زجاجي"}, "de": {"designT": "Darstellung der Gebetszeiten", "colorT": "Farben", "layGrid": "Raster", "layWide": "Große Karten", "layList": "Liste", "layTime": "Zeitleiste", "layMin": "Minimal", "layGlass": "Glas"}, "es": {"designT": "Presentación de los horarios", "colorT": "Colores", "layGrid": "Cuadrícula", "layWide": "Tarjetas anchas", "layList": "Lista", "layTime": "Cronología", "layMin": "Minimalista", "layGlass": "Cristal"}, "pt": {"designT": "Apresentação dos horários", "colorT": "Cores", "layGrid": "Grelha", "layWide": "Cartões largos", "layList": "Lista", "layTime": "Cronologia", "layMin": "Minimalista", "layGlass": "Vidro"}, "tr": {"designT": "Namaz vakitleri görünümü", "colorT": "Renkler", "layGrid": "Izgara", "layWide": "Geniş kartlar", "layList": "Liste", "layTime": "Zaman çizelgesi", "layMin": "Minimal", "layGlass": "Cam"}};
@@ -808,7 +829,7 @@ const svg=k=>`<svg viewBox="0 0 24 24" class="sv">${IC[k]}</svg>`;
 const PALS={emerald:[155,70],sapphire:[220,78],ruby:[350,72],amber:[38,80],violet:[268,70],turquoise:[183,75],rose:[322,70],graphite:[220,7]};
 function applyPal(){if(!window.applyHue)return;const p=PALS[PR.pal];p?window.applyHue(p[0],p[1]):window.applyHue(window.HUE,75)}
 async function setPal(p){PR.pal=p;savePR();applyPal();view()}
-function designHTML(){const LY=[['grid','layGrid'],['glass','layGlass'],['neon','layNeon'],['halo','layHalo'],['hud','layHud']],cur=PR.lay||'grid',pal=PR.pal||'auto';
+function designHTML(){const LY=[['grid','layGrid'],['glass','layGlass'],['neon','layNeon'],['halo','layHalo'],['hud','layHud'],['aurora','layAurora'],['plasma','layPlasma'],['cosmos','layCosmos']],cur=PR.lay||'neon',pal=PR.pal||'auto';
   const hs=(h,sa)=>`linear-gradient(135deg,hsl(${h},${sa}%,48%),hsl(${h},${Math.round(sa*.9)}%,16%))`;
   return `<div class="glass"><b>${tx('designT')}</b><p>${LY.map(([k,t])=>`<button class="lay ${cur===k?'on':''}" onclick="setPref('lay','${k}')"><i class="mp mp-${k}"><b></b><b></b><b></b><b></b><b></b><b></b></i><span>${tx(t)}</span></button>`).join('')}</p>
   <b>${tx('colorT')}</b><p><button class="pw ${pal==='auto'?'on':''}" style="background:conic-gradient(#e0457b,#e8a23a,#7fcf5a,#3ac4c0,#5a7be8,#a05ae8,#e0457b)" onclick="setPal('auto')" aria-label="Auto">Auto</button>${Object.entries(PALS).map(([k,[h,sa]])=>`<button class="pw ${pal===k?'on':''}" style="background:${hs(h,sa)}" onclick="setPal('${k}')" aria-label="${k}">${pal===k?'✓':''}</button>`).join('')}</p></div>`}
@@ -838,7 +859,7 @@ function appView(n){setTimeout(wxFill,30);
         return `<div class="pc ${isN?'next':''}${past?' past':''}"><span class="pn">${esc(PN(k))}</span><b class="pt">${fmt(t)}</b><span class="pi">${k==='Sunrise'?'&nbsp;':(isN?fmt(hhmm(t,dl)):'+'+dl)}</span>${k==='Sunrise'?'':`<button class="bl ${adOn?'on':''}" onclick="toggleAd('${k}')" aria-label="adhan">${svg(adOn?'bell':'bell0')}</button>`}</div>`};
       const mn=t=>{const [a,b]=t.split(':').map(Number);return a*60+b},mg=mn(T.Maghrib),nt=mn(T.Fajr)+1440-mg,hm2=x=>{x=Math.round(x)%1440;return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')};
       const ex=[...(M.jumua?[[tx('jumua'),fmt(M.jumua)]]:[]),[tx('midnight'),fmt(hm2(mg+nt/2))],[tx('lastThird'),fmt(hm2(mg+nt*2/3))]];
-      body=`<div class="pg l-${['grid','glass','neon','halo','hud'].includes(PR.lay)?PR.lay:'grid'}">${['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'].map(cd).join('')}</div><div class="ex">${ex.map(([a,b])=>`<div><span>${esc(a)}</span><b>${b}</b></div>`).join('')}</div>`}
+      body=`<div class="pg l-${['grid','glass','neon','halo','hud','aurora','plasma','cosmos'].includes(PR.lay)?PR.lay:'neon'}">${['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'].map(cd).join('')}</div><div class="ex">${ex.map(([a,b])=>`<div><span>${esc(a)}</span><b>${b}</b></div>`).join('')}</div>`}
   }
   $('#app').innerHTML=`<div class="mob">${head||((PR.dir||SLUG)?selBanner():'')}${body}${h==='#mosquee'&&SLUG?`<div class="mute" style="font-size:.75rem;text-align:center;margin-top:10px">Fiche ${M.loaded?'chargée depuis la base':'NON chargée'} · annonces : ${(M.anns||[]).length} · photos : ${(M.photos||[]).filter(imgOk).length}</div>`:''}</div>${nav}`;
   if(h==='#qibla')bindQibla();
