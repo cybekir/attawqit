@@ -1,9 +1,23 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8">
+<html lang="fr"><head>
+<script>
+(function(){
+  const st=document.createElement('style');
+  st.textContent='#atw-busy{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#05060fa6;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:99999}#atw-busy.on{display:flex}#atw-busy .r{width:78px;height:78px;border-radius:50%;background:conic-gradient(from 0deg,#00e5ff,#7b2ff7,#ff3dcb,#ffd27a,#00e5ff);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 10px),#000 calc(100% - 9px));mask:radial-gradient(farthest-side,transparent calc(100% - 10px),#000 calc(100% - 9px));animation:atwspin 1s linear infinite;box-shadow:0 0 26px #00e5ff66}@keyframes atwspin{to{transform:rotate(360deg)}}';
+  document.head.appendChild(st);
+  let n=0,t=null,ov=null;
+  const box=()=>{if(!ov){ov=document.createElement('div');ov.id='atw-busy';ov.innerHTML='<div class="r"></div>';(document.body||document.documentElement).appendChild(ov)}return ov};
+  const show=()=>box().classList.add('on'), hide=()=>{if(ov)ov.classList.remove('on')};
+  const of=window.fetch.bind(window);
+  window.fetch=function(){n++;if(!t)t=setTimeout(show,150);
+    return of.apply(this,arguments).finally(()=>{n--;if(n<=0){n=0;clearTimeout(t);t=null;hide()}})};
+})();
+</script>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=122,H=(185+B*47)%360;
+(function(){var B=124,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 var c=[hx(H,75,12),hx(H,65,22),hx(H,70,36),hx(H,58,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -181,20 +195,7 @@ async function ovpG(q){const mirrors=['/api/overpass','https://maps.mail.ru/osm/
   for(const u of mirrors){try{const r=await Promise.race([fetch(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)}),new Promise((_,rj)=>setTimeout(()=>rj(new Error('délai')),25000))]);if(!r.ok)continue;const j=await r.json();if(j&&j.elements)return j.elements}catch(e){}}
   return[]}
 function kmG(a,b,c,d){const R=6371,t=x=>x*Math.PI/180,dl=t(c-a),dn=t(d-b);const h=Math.sin(dl/2)**2+Math.cos(t(a))*Math.cos(t(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
-async function doSearch(){const city=v('sc'),cc=v('sk'),out=$('#sres');if(!city)return;out.innerHTML=`<div class="card">${ta('searching')}</div>`;
-  let p;try{const cn=(()=>{try{return new Intl.DisplayNames(['fr'],{type:'region'}).of(cc)}catch(e){return cc}})();const j=await(await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(city+', '+cn))).json();if(!j[0])throw 0;p={lat:+j[0].lat,lng:+j[0].lon}}catch(e){out.innerHTML=`<div class="card">${ta('cityNF')}</div>`;return}
-  const dbRows=await nearRowsA(p).catch(()=>[]);
-  const q=`[out:json][timeout:40];(node["amenity"="place_of_worship"]["religion"="muslim"](around:20000,${p.lat},${p.lng});way["amenity"="place_of_worship"]["religion"="muslim"](around:20000,${p.lat},${p.lng});node["building"="mosque"](around:20000,${p.lat},${p.lng});way["building"="mosque"](around:20000,${p.lat},${p.lng});node["amenity"="place_of_worship"]["name"~"mosqu|masjid|jamaa|djam|musal|mosk",i](around:20000,${p.lat},${p.lng});way["amenity"="place_of_worship"]["name"~"mosqu|masjid|jamaa|djam|musal|mosk",i](around:20000,${p.lat},${p.lng}););out center tags;`;
-  const els=await ovpG(q);
-  const osmRows=els.map(e=>{const t=e.tags||{};const lat=e.lat??e.center?.lat,lng=e.lon??e.center?.lon;if(lat==null||lng==null)return null;return{osm_id:(e.type==='node'?'n':e.type==='way'?'w':'r')+e.id,name:t['name:fr']||t.name||'Mosquée',address:[t['addr:housenumber'],t['addr:street']].filter(Boolean).join(' '),city:t['addr:city']||t['addr:town']||t['addr:village']||city,lat,lng,reg:false}}).filter(Boolean);
-  const all=[...dbRows.map(m=>Object.assign({},m,{reg:m.reg!==undefined?m.reg:!!m.id&&!m.osm_id})),...osmRows];
-  const merged=[];all.forEach(m=>{m.d=kmG(p.lat,p.lng,m.lat,m.lng);if(m.d>40)return;if(!merged.some(x=>x.osm_id===m.osm_id||(x.id&&x.id===m.id)||(kmG(x.lat,x.lng,m.lat,m.lng)<.05&&String(x.name).toLowerCase()===String(m.name).toLowerCase())))merged.push(m)});
-  merged.sort((a,b)=>a.d-b.d);
-  if(!merged.length){out.innerHTML=`<div class="card">${ta('noResult')}</div>`;return}
-  out.innerHTML=merged.map(m=>`<div class="card"><b>${esc(m.name)}</b><br>${esc([m.address,m.city].filter(Boolean).join(', '))}<br>${m.d<10?m.d.toFixed(1):Math.round(m.d)} km<br>
-    ${m.reg?`<span style="opacity:.8">${ta('alreadyReg')}</span>`:`<button data-o="${esc(m.osm_id)}">${ta('manageThis')}</button>`}</div>`).join('');
-  document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{CLAIM=b.dataset.o;claimScreen()})}
-
+async function doSearch(){const city=v('sc'),cc=v('sk');if(!city)return;location.href='index.html?q='+encodeURIComponent(city)+'&c='+encodeURIComponent(cc)+'#proche'}
 async function showBgManager(mid){
   const box=document.getElementById('bgmgr');if(!box)return;
   const P={navy:'Bleu nuit',dusk:'Crépuscule',emerald:'Émeraude',sand:'Sable',night:'Nuit étoilée'};
