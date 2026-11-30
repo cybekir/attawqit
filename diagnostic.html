@@ -16,7 +16,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=127,H=(185+B*47)%360;
+(function(){var B=131,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 var c=[hx(H,75,12),hx(H,65,22),hx(H,70,36),hx(H,58,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -33,7 +33,7 @@ main{max-width:640px;margin:0 auto;padding:20px 20px 60px}h1{font-size:1.5rem}h2
 button{margin:12px 8px 0 0;padding:11px 18px;font:inherit;background:#ffe7b3;border:0;border-radius:14px;color:#2a2200;font-weight:bold}button:disabled{opacity:.5}
 .verdict{border-radius:18px;padding:14px;margin:16px 0;font-size:1.05rem}.verdict.good{background:#1d6b3acc}.verdict.bad{background:#8a2a2acc}
 pre{white-space:pre-wrap;background:#00000040;border-radius:12px;padding:10px;font-size:.8rem}
-</style></head><body><div style="text-align:center;margin:8px 0"><img src="attawqit-logo.png" alt="Attawqit" style="width:84px;height:84px;border-radius:14px;object-fit:cover"></div><main>
+</style></head><body><div style="text-align:center;margin:8px 0"><img src="attawqit-logo.png" alt="Attawqit" style="width:84px;height:84px;border-radius:10px;object-fit:cover"></div><main>
 <h1>Diagnostic de la base de données</h1>
 <p>Ce test s’exécute dans ton navigateur et interroge ta base Supabase comme le fait l’application. Il n’écrit rien.</p>
 <button id="go">Lancer le test</button><button id="cp" style="display:none">Copier le rapport</button>

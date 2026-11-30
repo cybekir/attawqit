@@ -10,7 +10,7 @@
   const box=()=>{if(!ov){ov=document.createElement('div');ov.id='atw-busy';ov.innerHTML='<div class="r"></div>';(document.body||document.documentElement).appendChild(ov)}return ov};
   let auto=null;const show=()=>{box().classList.add('on');clearTimeout(auto);auto=setTimeout(()=>{n=0;hide()},10000)}, hide=()=>{clearTimeout(auto);if(ov)ov.classList.remove('on')};
   const of=window.fetch.bind(window);
-  window.fetch=function(){n++;if(!t)t=setTimeout(show,600);
+  window.fetch=function(){n++;
     return of.apply(this,arguments).finally(()=>{n--;if(n<=0){n=0;clearTimeout(t);t=null;hide()}})};
 })();
 </script>
@@ -19,7 +19,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=129,H=(185+B*47)%360;
+(function(){var B=131,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 function ap(h,sa){sa=sa==null?75:sa;var c=[hx(h,sa,12),hx(h,sa*.87,22),hx(h,sa*.93,36),hx(h,sa*.77,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -120,7 +120,7 @@ body.app{background:radial-gradient(130% 70% at 50% -10%,var(--c2) 0%,var(--c1) 
 .bi a{display:flex;flex-direction:column;align-items:center;gap:2px;color:#fff;opacity:.6;text-decoration:none;padding:6px 10px;border-radius:20px;font-size:.62rem}.bi a.on{opacity:1;background:#ffffff1f}
 .ttl{font-size:1.6rem;font-weight:700;margin:6px 4px 4px}
 .wl{min-height:100vh;display:flex;flex-direction:column;justify-content:center;gap:14px;max-width:480px;margin:0 auto;padding:30px 22px;text-align:center}
-.lgb{width:96px;height:96px;border-radius:0;overflow:hidden;margin:0 auto;background:linear-gradient(160deg,var(--c3),var(--c2));display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 10px 40px #0009}.lgb b{font-size:1.4rem}.lgb small{font-size:.6rem;letter-spacing:.12em}
+.lgb{width:96px;height:96px;border-radius:10px;overflow:hidden;margin:0 auto;background:linear-gradient(160deg,var(--c3),var(--c2));display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 10px 40px #0009}.lgb b{font-size:1.4rem}.lgb small{font-size:.6rem;letter-spacing:.12em}
 .wl h1{font-size:1.9rem;margin:6px 0 0}.wl p{opacity:.85;line-height:1.5;margin:0}
 .big{padding:16px 22px;border:0;border-radius:22px;font:inherit;font-weight:700;font-size:1.1rem;color:#fff;background:linear-gradient(160deg,var(--c3),var(--c2));cursor:pointer}
 .ghost{padding:14px 22px;border-radius:22px;font:inherit;color:#fff;background:#ffffff14;border:1px solid #ffffff2e;cursor:pointer}
@@ -235,8 +235,8 @@ body.app .mob .pg .pc,body.app .mob .pg .pc.next{min-height:0!important;height:1
 body.app .mob .pg{grid-auto-flow:row!important}
 .hd{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;gap:6px!important}
 .topLogo{order:0;margin:0!important;display:block!important}
-.topLogo a{display:block;width:46px;height:46px;border-radius:0;overflow:hidden}
-.topLogo img{width:46px!important;height:46px!important;max-width:none!important;border-radius:0!important;object-fit:cover!important;display:block}
+.topLogo a{display:block;width:46px;height:46px;border-radius:10px;overflow:hidden}
+.topLogo img{width:46px!important;height:46px!important;max-width:none!important;border-radius:10px!important;object-fit:cover!important;display:block}
 .hb{order:1;margin-left:auto;display:flex;gap:10px}
 .cdn{order:2;width:100%;text-align:center!important;align-self:center!important}
 .wx{min-width:3.6em;text-align:right;display:inline-block;font-variant-numeric:tabular-nums}
@@ -353,6 +353,7 @@ body.app .mob .pg.l-arabesque .pc.next .bl{color:#ffffff!important}
 .t2qr{width:min(9vh,64px)!important;height:min(9vh,64px)!important;padding:3px!important}
 .t2idq{flex:0 0 auto!important}
 .t2id{font-size:clamp(.6rem,min(1.4vh,1.3vw),.9rem)!important}
+.atw-ring{width:44px;height:44px;border-radius:50%;background:conic-gradient(from 0deg,#00e5ff,#7b2ff7,#ff3dcb,#ffd27a,#00e5ff);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));animation:atwspin 1s linear infinite}
 </style>
 </head>
 <body>
@@ -640,7 +641,7 @@ function pickDir(i){const m=NEARROWS[i];if(!m)return;
   PR.dir={id:m.osm_id,name:m.name,address:m.address||'',city:m.city||'',lat:+m.lat,lng:+m.lng,country:m.country||PR.cc||'FR'};
   if(!PR.mset){const k=CCM[PR.dir.country]||3,p=ANG[k];PR.method=k;if(p){PR.fa=p[0];PR.ia=p[1];PR.imin=p[1]==null?90:null}}
   try{localStorage.removeItem('fav_slug')}catch(e){}savePR();(async()=>{try{applyPersonal();T=await getTimes()}catch(e){}if(location.hash!=='')location.hash='';view()})()}
-async function searchCity(){const RUN=(window.SRUN=(window.SRUN||0)+1);LASTR=null;const rr=x=>{if(RUN===window.SRUN)renderRows(x,true)};const city=$('#qc').value.trim(),cc=$('#qk').value,nl=$('#nl');if(!city)return;PR.city=city;PR.cc=cc;savePR();
+async function searchCity(){const RUN=(window.SRUN=(window.SRUN||0)+1);LASTR=null;{const _n=document.getElementById('nl');if(_n)_n.innerHTML='<div style="display:flex;justify-content:center;padding:24px"><div class="atw-ring"></div></div>'}const rr=x=>{if(RUN===window.SRUN)renderRows(x,true)};const city=$('#qc').value.trim(),cc=$('#qk').value,nl=$('#nl');if(!city)return;PR.city=city;PR.cc=cc;savePR();
   nl.innerHTML=`<div class="glass">${tx('searching')}</div>`;let p;
   try{p=await geocode(city,cc)}catch(e){const dbr=await cityDb(city,cc);if(dbr.length){const c0={lat:dbr[0].lat,lng:dbr[0].lng};dbr.forEach(m=>{m.reg=0;m.d=km(c0.lat,c0.lng,m.lat,m.lng)});LASTCITY=c0;wShow(dbr.sort((a,b)=>a.d-b.d),true);return}const nr=await nameRows(city,cc);if(nr.length){injectDir(nr);const c0={lat:nr[0].lat,lng:nr[0].lng};nr.forEach(m=>{m.reg=0;m.d=km(c0.lat,c0.lng,m.lat,m.lng)});LASTCITY=c0;renderRows(nr,true);return}
     nl.innerHTML=`<div class="glass">${tx('cityNF')}</div>`;return}
@@ -849,7 +850,7 @@ async function geocode(city,cc){const C=String(cc||'').toUpperCase(),lc=C.toLowe
   const gz=gazetteer(city,cc);if(gz)return gz;
   throw 0}
 const flagOf=c=>String.fromCodePoint(...[...String(c).toUpperCase()].map(x=>0x1F1E6+x.charCodeAt(0)-65));
-function welcomeHTML(){return `<div class="wl"><div class="lgb"><img src="attawqit-logo.png" alt="Attawqit" style="width:100%;height:100%;object-fit:cover;border-radius:14px"></div><h1>${tx('wTitle')}</h1><p>${tx('wText')}</p>
+function welcomeHTML(){return `<div class="wl"><div class="lgb"><img src="attawqit-logo.png" alt="Attawqit" style="width:100%;height:100%;object-fit:cover;border-radius:10px"></div><h1>${tx('wTitle')}</h1><p>${tx('wText')}</p>
   <button class="big" onclick="autoFind()">📍 ${tx('wFind')}</button>
   <div class="wsel"><select id="wk" onchange="cityDraw()">${CTRY.map(c=>`<option value="${c}" ${c===(PR.cc||'FR')?'selected':''}>${flagOf(c)} ${esc(cname(c))}</option>`).join('')}</select></div>
 <div id="wcity"><input id="wq" placeholder="${esc(tx('cityPh'))}" style="${inpStyle}" onkeydown="if(event.key==='Enter')wCitySearch()"></div>
