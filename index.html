@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=114,H=(185+B*47)%360;
+(function(){var B=116,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 function ap(h,sa){sa=sa==null?75:sa;var c=[hx(h,sa,12),hx(h,sa*.87,22),hx(h,sa*.93,36),hx(h,sa*.77,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -308,6 +308,21 @@ body.app .mob .pg.l-plasma .pc.next b{color:#fff!important;-webkit-text-fill-col
 body.app .mob .pg.l-cosmos .pc{background:radial-gradient(circle at 30% 20%,#ffffff1a,transparent 40%),linear-gradient(170deg,#0a1030,#050714)!important;border:1px solid #ffffff22!important;color:#e6ecff!important}
 body.app .mob .pg.l-cosmos .pc b{color:#fff;text-shadow:0 0 12px #9fb8ff}
 body.app .mob .pg.l-cosmos .pc.next{background:radial-gradient(circle at 50% 0%,#ffd27a88,transparent 60%),linear-gradient(170deg,#3b2a7a,#120b33)!important;border-color:#ffd27a!important;box-shadow:0 0 26px #ffd27a66!important}
+
+/* Présentations unies (sans dégradé) */
+body.app .mob .pg.l-ambre .pc{background:#1b150a!important;border:1px solid #c9a24d!important;color:#f1e4c4!important;box-shadow:none!important;animation:none!important}
+body.app .mob .pg.l-ambre .pc b{color:#e8c46a!important}
+body.app .mob .pg.l-ambre .pc span{color:#d8c596!important}
+body.app .mob .pg.l-ambre .pc.next{background:#c9a24d!important;border-color:#f1e4c4!important}
+body.app .mob .pg.l-ambre .pc.next *{color:#1b150a!important;text-shadow:none!important}
+body.app .mob .pg.l-minuit .pc{background:#0d1020!important;border:1px solid #2a3352!important;color:#c5cee6!important;box-shadow:none!important;animation:none!important}
+body.app .mob .pg.l-minuit .pc b{color:#ffffff!important}
+body.app .mob .pg.l-minuit .pc.next{background:#f5f7fb!important;border-color:#f5f7fb!important}
+body.app .mob .pg.l-minuit .pc.next *{color:#0d1020!important;text-shadow:none!important}
+body.app .mob .pg.l-ivoire .pc{background:#f3eee2!important;border:1px solid #d6cab0!important;color:#3a3830!important;box-shadow:none!important;animation:none!important}
+body.app .mob .pg.l-ivoire .pc b{color:#1c2a48!important}
+body.app .mob .pg.l-ivoire .pc.next{background:#1c2a48!important;border-color:#1c2a48!important}
+body.app .mob .pg.l-ivoire .pc.next *{color:#f3eee2!important;text-shadow:none!important}
 </style>
 </head>
 <body>
@@ -657,6 +672,8 @@ const NXE={"fr": {"ann": "Événements", "noann": "Aucun événement pour le mom
 Object.keys(NXE).forEach(l=>Object.assign(TX[l],NXE[l]));
 const NXF={"fr": {"layAurora": "Aurore", "layPlasma": "Plasma", "layCosmos": "Cosmos"}, "en": {"layAurora": "Aurora", "layPlasma": "Plasma", "layCosmos": "Cosmos"}, "ar": {"layAurora": "شفق", "layPlasma": "بلازما", "layCosmos": "كون"}, "de": {"layAurora": "Aurora", "layPlasma": "Plasma", "layCosmos": "Kosmos"}, "es": {"layAurora": "Aurora", "layPlasma": "Plasma", "layCosmos": "Cosmos"}, "pt": {"layAurora": "Aurora", "layPlasma": "Plasma", "layCosmos": "Cosmos"}, "tr": {"layAurora": "Aurora", "layPlasma": "Plazma", "layCosmos": "Kozmos"}};
 Object.keys(NXF).forEach(l=>Object.assign(TX[l],NXF[l]));
+const NXG={"fr": {"layAmbre": "Ambre", "layMinuit": "Minuit", "layIvoire": "Ivoire"}, "en": {"layAmbre": "Amber", "layMinuit": "Midnight", "layIvoire": "Ivory"}, "ar": {"layAmbre": "عنبر", "layMinuit": "منتصف الليل", "layIvoire": "عاجي"}, "de": {"layAmbre": "Bernstein", "layMinuit": "Mitternacht", "layIvoire": "Elfenbein"}, "es": {"layAmbre": "Ámbar", "layMinuit": "Medianoche", "layIvoire": "Marfil"}, "pt": {"layAmbre": "Âmbar", "layMinuit": "Meia-noite", "layIvoire": "Marfim"}, "tr": {"layAmbre": "Amber", "layMinuit": "Gece yarısı", "layIvoire": "Fildişi"}};
+Object.keys(NXG).forEach(l=>Object.assign(TX[l],NXG[l]));
 const NX6={"fr": {"more": "Afficher plus de mosquées"}, "en": {"more": "Show more mosques"}, "ar": {"more": "عرض المزيد من المساجد"}, "de": {"more": "Mehr Moscheen anzeigen"}, "es": {"more": "Mostrar más mezquitas"}, "pt": {"more": "Mostrar mais mesquitas"}, "tr": {"more": "Daha fazla cami göster"}};
 Object.keys(NX6).forEach(l=>Object.assign(TX[l],NX6[l]));
 const NX7={"fr": {"designT": "Présentation des horaires", "colorT": "Couleurs", "layGrid": "Grille", "layWide": "Cartes larges", "layList": "Liste", "layTime": "Chronologie", "layMin": "Minimal", "layGlass": "Verre"}, "en": {"designT": "Prayer times layout", "colorT": "Colors", "layGrid": "Grid", "layWide": "Wide cards", "layList": "List", "layTime": "Timeline", "layMin": "Minimal", "layGlass": "Glass"}, "ar": {"designT": "شكل عرض المواقيت", "colorT": "الألوان", "layGrid": "شبكة", "layWide": "بطاقات عريضة", "layList": "قائمة", "layTime": "خط زمني", "layMin": "بسيط", "layGlass": "زجاجي"}, "de": {"designT": "Darstellung der Gebetszeiten", "colorT": "Farben", "layGrid": "Raster", "layWide": "Große Karten", "layList": "Liste", "layTime": "Zeitleiste", "layMin": "Minimal", "layGlass": "Glas"}, "es": {"designT": "Presentación de los horarios", "colorT": "Colores", "layGrid": "Cuadrícula", "layWide": "Tarjetas anchas", "layList": "Lista", "layTime": "Cronología", "layMin": "Minimalista", "layGlass": "Cristal"}, "pt": {"designT": "Apresentação dos horários", "colorT": "Cores", "layGrid": "Grelha", "layWide": "Cartões largos", "layList": "Lista", "layTime": "Cronologia", "layMin": "Minimalista", "layGlass": "Vidro"}, "tr": {"designT": "Namaz vakitleri görünümü", "colorT": "Renkler", "layGrid": "Izgara", "layWide": "Geniş kartlar", "layList": "Liste", "layTime": "Zaman çizelgesi", "layMin": "Minimal", "layGlass": "Cam"}};
@@ -829,7 +846,7 @@ const svg=k=>`<svg viewBox="0 0 24 24" class="sv">${IC[k]}</svg>`;
 const PALS={emerald:[155,70],sapphire:[220,78],ruby:[350,72],amber:[38,80],violet:[268,70],turquoise:[183,75],rose:[322,70],graphite:[220,7]};
 function applyPal(){if(!window.applyHue)return;const p=PALS[PR.pal];p?window.applyHue(p[0],p[1]):window.applyHue(window.HUE,75)}
 async function setPal(p){PR.pal=p;savePR();applyPal();view()}
-function designHTML(){const LY=[['grid','layGrid'],['glass','layGlass'],['neon','layNeon'],['halo','layHalo'],['hud','layHud'],['aurora','layAurora'],['plasma','layPlasma'],['cosmos','layCosmos']],cur=PR.lay||'neon',pal=PR.pal||'auto';
+function designHTML(){const LY=[['grid','layGrid'],['glass','layGlass'],['neon','layNeon'],['halo','layHalo'],['hud','layHud'],['ambre','layAmbre'],['minuit','layMinuit'],['ivoire','layIvoire']],cur=PR.lay||'neon',pal=PR.pal||'auto';
   const hs=(h,sa)=>`linear-gradient(135deg,hsl(${h},${sa}%,48%),hsl(${h},${Math.round(sa*.9)}%,16%))`;
   return `<div class="glass"><b>${tx('designT')}</b><p>${LY.map(([k,t])=>`<button class="lay ${cur===k?'on':''}" onclick="setPref('lay','${k}')"><i class="mp mp-${k}"><b></b><b></b><b></b><b></b><b></b><b></b></i><span>${tx(t)}</span></button>`).join('')}</p>
   <b>${tx('colorT')}</b><p><button class="pw ${pal==='auto'?'on':''}" style="background:conic-gradient(#e0457b,#e8a23a,#7fcf5a,#3ac4c0,#5a7be8,#a05ae8,#e0457b)" onclick="setPal('auto')" aria-label="Auto">Auto</button>${Object.entries(PALS).map(([k,[h,sa]])=>`<button class="pw ${pal===k?'on':''}" style="background:${hs(h,sa)}" onclick="setPal('${k}')" aria-label="${k}">${pal===k?'✓':''}</button>`).join('')}</p></div>`}
@@ -859,7 +876,7 @@ function appView(n){setTimeout(wxFill,30);
         return `<div class="pc ${isN?'next':''}${past?' past':''}"><span class="pn">${esc(PN(k))}</span><b class="pt">${fmt(t)}</b><span class="pi">${k==='Sunrise'?'&nbsp;':(isN?fmt(hhmm(t,dl)):'+'+dl)}</span>${k==='Sunrise'?'':`<button class="bl ${adOn?'on':''}" onclick="toggleAd('${k}')" aria-label="adhan">${svg(adOn?'bell':'bell0')}</button>`}</div>`};
       const mn=t=>{const [a,b]=t.split(':').map(Number);return a*60+b},mg=mn(T.Maghrib),nt=mn(T.Fajr)+1440-mg,hm2=x=>{x=Math.round(x)%1440;return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')};
       const ex=[...(M.jumua?[[tx('jumua'),fmt(M.jumua)]]:[]),[tx('midnight'),fmt(hm2(mg+nt/2))],[tx('lastThird'),fmt(hm2(mg+nt*2/3))]];
-      body=`<div class="pg l-${['grid','glass','neon','halo','hud','aurora','plasma','cosmos'].includes(PR.lay)?PR.lay:'neon'}">${['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'].map(cd).join('')}</div><div class="ex">${ex.map(([a,b])=>`<div><span>${esc(a)}</span><b>${b}</b></div>`).join('')}</div>`}
+      body=`<div class="pg l-${['grid','glass','neon','halo','hud','ambre','minuit','ivoire'].includes(PR.lay)?PR.lay:'neon'}">${['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'].map(cd).join('')}</div><div class="ex">${ex.map(([a,b])=>`<div><span>${esc(a)}</span><b>${b}</b></div>`).join('')}</div>`}
   }
   $('#app').innerHTML=`<div class="mob">${head||((PR.dir||SLUG)?selBanner():'')}${body}${h==='#mosquee'&&SLUG?`<div class="mute" style="font-size:.75rem;text-align:center;margin-top:10px">Fiche ${M.loaded?'chargée depuis la base':'NON chargée'} · annonces : ${(M.anns||[]).length} · photos : ${(M.photos||[]).filter(imgOk).length}</div>`:''}</div>${nav}`;
   if(h==='#qibla')bindQibla();
