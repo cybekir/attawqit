@@ -18,7 +18,7 @@ async function geoAny(q,cc){try{const r=await fetch('https://nominatim.openstree
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=133,H=(185+B*47)%360;
+(function(){var B=134,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 var c=[hx(H,75,12),hx(H,65,22),hx(H,70,36),hx(H,58,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -52,7 +52,9 @@ ul,ol{padding-left:20px}
 pre{background:#00000044;padding:10px;border-radius:12px;overflow:auto;color:#e8e2f5}
 #csvlog,#gestionLog{min-height:0}
 a{color:#fae3a5}
-</style></head><body><main id="app"></main>
+</style></head><body>
+<div style="text-align:center;margin:8px 0 10px"><div style="display:inline-block;background:#fff;border-radius:10px;padding:4px"><img src="attawqit-logo.png" alt="Attawqit" style="width:84px;height:84px;object-fit:contain;display:block"></div></div>
+<main id="app"></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 <script>
 const sb=supabase.createClient('https://obnesncbmmfthxmkulof.supabase.co','sb_publishable_urKZCjcq3EpnhS9Ou074ew_69KYE-b9');
