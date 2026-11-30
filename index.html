@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=116,H=(185+B*47)%360;
+(function(){var B=120,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 function ap(h,sa){sa=sa==null?75:sa;var c=[hx(h,sa,12),hx(h,sa*.87,22),hx(h,sa*.93,36),hx(h,sa*.77,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -323,6 +323,18 @@ body.app .mob .pg.l-ivoire .pc{background:#f3eee2!important;border:1px solid #d6
 body.app .mob .pg.l-ivoire .pc b{color:#1c2a48!important}
 body.app .mob .pg.l-ivoire .pc.next{background:#1c2a48!important;border-color:#1c2a48!important}
 body.app .mob .pg.l-ivoire .pc.next *{color:#f3eee2!important;text-shadow:none!important}
+
+/* Présentation Arabesque : tuiles claires, bande pêche en bas, fond lavande */
+body.app .mob:has(>.pg.l-arabesque){background:linear-gradient(180deg,#7d80b4,#4f5487)!important}
+body.app .mob .pg.l-arabesque .pc{background:#ffffff!important;border:none!important;border-radius:22px!important;color:#2f3558!important;box-shadow:0 6px 18px #1d203f40!important;animation:none!important;padding:12px 8px 0!important;overflow:hidden;justify-content:flex-start!important}
+body.app .mob .pg.l-arabesque .pc span{font-family:Georgia,'Times New Roman',serif!important;font-variant:small-caps;letter-spacing:.04em;color:#2f3558!important;font-size:clamp(.8rem,2.2vh,1.05rem)!important}
+body.app .mob .pg.l-arabesque .pc b{font-family:Georgia,'Times New Roman',serif!important;color:#2f3558!important;font-weight:400!important;font-size:clamp(1.4rem,min(7vw,5.6vh),2.5rem)!important;text-shadow:none!important;-webkit-text-fill-color:#2f3558}
+body.app .mob .pg.l-arabesque .pc i{display:block!important;font-style:normal!important;margin:auto -8px 0!important;background:#f3d7c4!important;color:#5a4a6b!important;padding:6px 10px!important;border-radius:0 0 22px 22px!important;font-size:clamp(.7rem,1.9vh,.9rem)!important;font-family:Georgia,serif!important;width:calc(100% + 16px)!important;box-sizing:border-box}
+body.app .mob .pg.l-arabesque .pc.next{background:#3c4170!important;border:none!important}
+body.app .mob .pg.l-arabesque .pc.next *{color:#ffffff!important;-webkit-text-fill-color:#ffffff}
+body.app .mob .pg.l-arabesque .pc.next i{background:#5a5f8f!important;color:#f3d7c4!important}
+body.app .mob .pg.l-arabesque .bl{color:#5a4a6b!important;margin-bottom:6px!important}
+body.app .mob .pg.l-arabesque .pc.next .bl{color:#ffffff!important}
 </style>
 </head>
 <body>
@@ -674,6 +686,8 @@ const NXF={"fr": {"layAurora": "Aurore", "layPlasma": "Plasma", "layCosmos": "Co
 Object.keys(NXF).forEach(l=>Object.assign(TX[l],NXF[l]));
 const NXG={"fr": {"layAmbre": "Ambre", "layMinuit": "Minuit", "layIvoire": "Ivoire"}, "en": {"layAmbre": "Amber", "layMinuit": "Midnight", "layIvoire": "Ivory"}, "ar": {"layAmbre": "عنبر", "layMinuit": "منتصف الليل", "layIvoire": "عاجي"}, "de": {"layAmbre": "Bernstein", "layMinuit": "Mitternacht", "layIvoire": "Elfenbein"}, "es": {"layAmbre": "Ámbar", "layMinuit": "Medianoche", "layIvoire": "Marfil"}, "pt": {"layAmbre": "Âmbar", "layMinuit": "Meia-noite", "layIvoire": "Marfim"}, "tr": {"layAmbre": "Amber", "layMinuit": "Gece yarısı", "layIvoire": "Fildişi"}};
 Object.keys(NXG).forEach(l=>Object.assign(TX[l],NXG[l]));
+const NXH={"fr": {"layArabesque": "Arabesque"}, "en": {"layArabesque": "Arabesque"}, "ar": {"layArabesque": "أرابيسك"}, "de": {"layArabesque": "Arabeske"}, "es": {"layArabesque": "Arabesco"}, "pt": {"layArabesque": "Arabesco"}, "tr": {"layArabesque": "Arabesk"}};
+Object.keys(NXH).forEach(l=>Object.assign(TX[l],NXH[l]));
 const NX6={"fr": {"more": "Afficher plus de mosquées"}, "en": {"more": "Show more mosques"}, "ar": {"more": "عرض المزيد من المساجد"}, "de": {"more": "Mehr Moscheen anzeigen"}, "es": {"more": "Mostrar más mezquitas"}, "pt": {"more": "Mostrar mais mesquitas"}, "tr": {"more": "Daha fazla cami göster"}};
 Object.keys(NX6).forEach(l=>Object.assign(TX[l],NX6[l]));
 const NX7={"fr": {"designT": "Présentation des horaires", "colorT": "Couleurs", "layGrid": "Grille", "layWide": "Cartes larges", "layList": "Liste", "layTime": "Chronologie", "layMin": "Minimal", "layGlass": "Verre"}, "en": {"designT": "Prayer times layout", "colorT": "Colors", "layGrid": "Grid", "layWide": "Wide cards", "layList": "List", "layTime": "Timeline", "layMin": "Minimal", "layGlass": "Glass"}, "ar": {"designT": "شكل عرض المواقيت", "colorT": "الألوان", "layGrid": "شبكة", "layWide": "بطاقات عريضة", "layList": "قائمة", "layTime": "خط زمني", "layMin": "بسيط", "layGlass": "زجاجي"}, "de": {"designT": "Darstellung der Gebetszeiten", "colorT": "Farben", "layGrid": "Raster", "layWide": "Große Karten", "layList": "Liste", "layTime": "Zeitleiste", "layMin": "Minimal", "layGlass": "Glas"}, "es": {"designT": "Presentación de los horarios", "colorT": "Colores", "layGrid": "Cuadrícula", "layWide": "Tarjetas anchas", "layList": "Lista", "layTime": "Cronología", "layMin": "Minimalista", "layGlass": "Cristal"}, "pt": {"designT": "Apresentação dos horários", "colorT": "Cores", "layGrid": "Grelha", "layWide": "Cartões largos", "layList": "Lista", "layTime": "Cronologia", "layMin": "Minimalista", "layGlass": "Vidro"}, "tr": {"designT": "Namaz vakitleri görünümü", "colorT": "Renkler", "layGrid": "Izgara", "layWide": "Geniş kartlar", "layList": "Liste", "layTime": "Zaman çizelgesi", "layMin": "Minimal", "layGlass": "Cam"}};
@@ -846,7 +860,7 @@ const svg=k=>`<svg viewBox="0 0 24 24" class="sv">${IC[k]}</svg>`;
 const PALS={emerald:[155,70],sapphire:[220,78],ruby:[350,72],amber:[38,80],violet:[268,70],turquoise:[183,75],rose:[322,70],graphite:[220,7]};
 function applyPal(){if(!window.applyHue)return;const p=PALS[PR.pal];p?window.applyHue(p[0],p[1]):window.applyHue(window.HUE,75)}
 async function setPal(p){PR.pal=p;savePR();applyPal();view()}
-function designHTML(){const LY=[['grid','layGrid'],['glass','layGlass'],['neon','layNeon'],['halo','layHalo'],['hud','layHud'],['ambre','layAmbre'],['minuit','layMinuit'],['ivoire','layIvoire']],cur=PR.lay||'neon',pal=PR.pal||'auto';
+function designHTML(){const LY=[['grid','layGrid'],['glass','layGlass'],['neon','layNeon'],['halo','layHalo'],['hud','layHud'],['ambre','layAmbre'],['minuit','layMinuit'],['ivoire','layIvoire'],['arabesque','layArabesque']],cur=PR.lay||'neon',pal=PR.pal||'auto';
   const hs=(h,sa)=>`linear-gradient(135deg,hsl(${h},${sa}%,48%),hsl(${h},${Math.round(sa*.9)}%,16%))`;
   return `<div class="glass"><b>${tx('designT')}</b><p>${LY.map(([k,t])=>`<button class="lay ${cur===k?'on':''}" onclick="setPref('lay','${k}')"><i class="mp mp-${k}"><b></b><b></b><b></b><b></b><b></b><b></b></i><span>${tx(t)}</span></button>`).join('')}</p>
   <b>${tx('colorT')}</b><p><button class="pw ${pal==='auto'?'on':''}" style="background:conic-gradient(#e0457b,#e8a23a,#7fcf5a,#3ac4c0,#5a7be8,#a05ae8,#e0457b)" onclick="setPal('auto')" aria-label="Auto">Auto</button>${Object.entries(PALS).map(([k,[h,sa]])=>`<button class="pw ${pal===k?'on':''}" style="background:${hs(h,sa)}" onclick="setPal('${k}')" aria-label="${k}">${pal===k?'✓':''}</button>`).join('')}</p></div>`}
@@ -876,7 +890,7 @@ function appView(n){setTimeout(wxFill,30);
         return `<div class="pc ${isN?'next':''}${past?' past':''}"><span class="pn">${esc(PN(k))}</span><b class="pt">${fmt(t)}</b><span class="pi">${k==='Sunrise'?'&nbsp;':(isN?fmt(hhmm(t,dl)):'+'+dl)}</span>${k==='Sunrise'?'':`<button class="bl ${adOn?'on':''}" onclick="toggleAd('${k}')" aria-label="adhan">${svg(adOn?'bell':'bell0')}</button>`}</div>`};
       const mn=t=>{const [a,b]=t.split(':').map(Number);return a*60+b},mg=mn(T.Maghrib),nt=mn(T.Fajr)+1440-mg,hm2=x=>{x=Math.round(x)%1440;return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')};
       const ex=[...(M.jumua?[[tx('jumua'),fmt(M.jumua)]]:[]),[tx('midnight'),fmt(hm2(mg+nt/2))],[tx('lastThird'),fmt(hm2(mg+nt*2/3))]];
-      body=`<div class="pg l-${['grid','glass','neon','halo','hud','ambre','minuit','ivoire'].includes(PR.lay)?PR.lay:'neon'}">${['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'].map(cd).join('')}</div><div class="ex">${ex.map(([a,b])=>`<div><span>${esc(a)}</span><b>${b}</b></div>`).join('')}</div>`}
+      body=`<div class="pg l-${['grid','glass','neon','halo','hud','ambre','minuit','ivoire','arabesque'].includes(PR.lay)?PR.lay:'neon'}">${['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'].map(cd).join('')}</div><div class="ex">${ex.map(([a,b])=>`<div><span>${esc(a)}</span><b>${b}</b></div>`).join('')}</div>`}
   }
   $('#app').innerHTML=`<div class="mob">${head||((PR.dir||SLUG)?selBanner():'')}${body}${h==='#mosquee'&&SLUG?`<div class="mute" style="font-size:.75rem;text-align:center;margin-top:10px">Fiche ${M.loaded?'chargée depuis la base':'NON chargée'} · annonces : ${(M.anns||[]).length} · photos : ${(M.photos||[]).filter(imgOk).length}</div>`:''}</div>${nav}`;
   if(h==='#qibla')bindQibla();
@@ -946,8 +960,8 @@ function photosPage(){const ps=(M.photos||[]).filter(imgOk);
   return `<div class="glass"><a href="#" style="color:#fff">← Retour</a><b style="display:block;font-size:1.2rem;margin:8px 0">🖼️ ${esc(M.name)}</b></div>`+
     (ps.length?ps.map(u=>`<div class="glass" style="padding:6px"><img src="${esc(u)}" alt="" loading="lazy" style="width:100%;border-radius:14px;display:block"></div>`).join(''):`<div class="glass">Aucune photo pour cette mosquée pour le moment.</div>`)}
 const TV_PRESETS={navy:'linear-gradient(160deg,#0b2a6b,#020a1f)',dusk:'linear-gradient(160deg,#7b3fa8,#1a0b33)',emerald:'linear-gradient(160deg,#0f7a50,#04241a)',sand:'linear-gradient(160deg,#b97a2a,#3b2306)',night:'radial-gradient(circle at 50% 30%,#2c4b8a,#02050d)'};
-const TV_ACCENTS={navy:['#3f8cff','#17397a','radial-gradient(circle at 80% 15%,#ffffff1f 0 2px,transparent 3px) 0 0/22px 22px'],dusk:['#c58cff','#4b1f7a','radial-gradient(#ffffff26 1.5px,transparent 2px) 0 0/18px 18px'],emerald:['#4fe0a3','#0d6146','repeating-linear-gradient(90deg,#ffffff14 0 1px,transparent 1px 14px)'],sand:['#ffc66b','#8a5418','repeating-linear-gradient(45deg,#ffffff12 0 2px,transparent 2px 16px)'],night:['#7aa2ff','#1c2d63','radial-gradient(#ffffffb0 1px,transparent 1.6px) 0 0/44px 44px'],gold:['#e0b84c','#8a6418','radial-gradient(circle at 20% 80%,#ffffff12 0 60px,transparent 61px)']};
-function tvVars(){const k=TV_ACCENTS[M.bg]?M.bg:'gold';const [a,b,p]=TV_ACCENTS[k];return `--acc1:${a};--acc2:${b};--pat:${p}`}
+const TV_ACCENTS={navy:['#2f6fd6','#132a63','radial-gradient(circle at 80% 15%,#ffffff1f 0 2px,transparent 3px) 0 0/22px 22px'],dusk:['#c58cff','#4b1f7a','radial-gradient(#ffffff26 1.5px,transparent 2px) 0 0/18px 18px'],emerald:['#4fe0a3','#0d6146','repeating-linear-gradient(90deg,#ffffff14 0 1px,transparent 1px 14px)'],sand:['#ffc66b','#8a5418','repeating-linear-gradient(45deg,#ffffff12 0 2px,transparent 2px 16px)'],night:['#7aa2ff','#1c2d63','radial-gradient(#ffffffb0 1px,transparent 1.6px) 0 0/44px 44px'],gold:['#e0b84c','#8a6418','radial-gradient(circle at 20% 80%,#ffffff12 0 60px,transparent 61px)']};
+function tvVars(){const k=TV_ACCENTS[M.bg]?M.bg:'navy';const [a,b,p]=TV_ACCENTS[k];return `--acc1:${a};--acc2:${b};--pat:${p}`}
 function tvIsPreset(){const b=M.bg||'';return !!TV_PRESETS[b]||!/^https?:\/\//.test(b)&&!((M.photos||[]).filter(imgOk)[0])}
 function tvBg(){const b=(M.bg||'');const q=u=>`url('${encodeURI(u).replace(/'/g,'%27')}')`;
   if(/^https?:\/\//.test(b))return q(b);
