@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="fr"><head>
 <script>
+async function geoAny(q,cc){try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(q)+(cc?'&countrycodes='+String(cc).toLowerCase():''));const j=await r.json();if(j[0])return{lat:+j[0].lat,lng:+j[0].lon}}catch(e){}try{const r=await fetch('https://photon.komoot.io/api/?limit=8&lang=fr&q='+encodeURIComponent(q));const j=await r.json();const f=(j.features||[]).find(x=>!cc||String(x.properties.countrycode||'').toUpperCase()===String(cc).toUpperCase());if(f)return{lat:f.geometry.coordinates[1],lng:f.geometry.coordinates[0]}}catch(e){}return null}
+
 (function(){
   const st=document.createElement('style');
   st.textContent='#atw-busy{position:fixed;inset:0;display:none;align-items:center;justify-content:center;pointer-events:none;z-index:99999}#atw-busy.on{display:flex}#atw-busy .r{width:64px;height:64px;border-radius:50%;background:conic-gradient(from 0deg,#00e5ff,#7b2ff7,#ff3dcb,#ffd27a,#00e5ff);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% - 8px));mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% - 8px));animation:atwspin 1s linear infinite;filter:drop-shadow(0 0 10px #00e5ff88)}@keyframes atwspin{to{transform:rotate(360deg)}}';
@@ -16,7 +18,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=127,H=(185+B*47)%360;
+(function(){var B=128,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 var c=[hx(H,75,12),hx(H,65,22),hx(H,70,36),hx(H,58,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -99,12 +101,12 @@ async function loadUnv(){const box=$('#unv');const r=await sb.from('mosque_direc
   box.querySelectorAll('[data-v]').forEach(b=>b.onclick=async()=>{await sb.from('mosque_directory').update({verified:true}).eq('osm_id',b.dataset.v);loadUnv()});
   box.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{await sb.from('mosque_directory').delete().eq('osm_id',b.dataset.x);loadUnv()})}
 async function approve(x){let lat=x.lat,lng=x.lng;
-  if(lat==null){try{const q=[x.address,x.city].filter(Boolean).join(', ');const j=await(await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(q)+(x.country?'&countrycodes='+x.country.toLowerCase():''))).json();if(!j[0])throw 0;lat=+j[0].lat;lng=+j[0].lon}catch(e){alert('Adresse introuvable : rejette la suggestion ou ajoute-la à la main.');return}}
+  if(lat==null){try{const q=[x.address,x.city].filter(Boolean).join(', ');const gg=await geoAny(q,x.country);if(!gg)throw 0;lat=gg.lat;lng=gg.lng}catch(e){alert('Adresse introuvable : rejette la suggestion ou ajoute-la à la main.');return}}
   const r=await sb.from('mosque_directory').upsert({osm_id:'s-'+x.id,name:x.name,address:x.address,city:x.city,country:x.country,lat,lng},{onConflict:'osm_id'});
   if(r.error){alert(r.error.message);return}await sb.from('mosque_suggestions').delete().eq('id',x.id);loadSug()}
 async function runCity(){if(busy)return;const city=$('#cq').value.trim(),cc=$('#ck').value;if(!city)return;busy=true;$('#goc').disabled=true;
   try{log('\n▶ '+city+' ('+(C[cc]?C[cc][0]:cc)+')');
-    const g=await(await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(city)+'&countrycodes='+cc.toLowerCase())).json();
+    const g0=await geoAny(city,cc);const g=g0?[{lat:String(g0.lat),lon:String(g0.lng)}]:[];
     if(!g[0]){log('  ✘ ville introuvable');return}
     const [s,n,w,e]=g[0].boundingbox.map(Number);
     const q=`[out:json][timeout:90];(nwr["amenity"="place_of_worship"]["religion"="muslim"](${s},${w},${n},${e});nwr["building"="mosque"](${s},${w},${n},${e}););out center tags;`;
