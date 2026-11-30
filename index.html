@@ -10,7 +10,7 @@
   const box=()=>{if(!ov){ov=document.createElement('div');ov.id='atw-busy';ov.innerHTML='<div class="r"></div>';(document.body||document.documentElement).appendChild(ov)}return ov};
   let auto=null;const show=()=>{box().classList.add('on');clearTimeout(auto);auto=setTimeout(()=>{n=0;hide()},10000)}, hide=()=>{clearTimeout(auto);if(ov)ov.classList.remove('on')};
   const of=window.fetch.bind(window);
-  window.fetch=function(){n++;if(!t)t=setTimeout(show,150);
+  window.fetch=function(){n++;if(!t)t=setTimeout(show,600);
     return of.apply(this,arguments).finally(()=>{n--;if(n<=0){n=0;clearTimeout(t);t=null;hide()}})};
 })();
 </script>
@@ -19,7 +19,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=125,H=(185+B*47)%360;
+(function(){var B=127,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 function ap(h,sa){sa=sa==null?75:sa;var c=[hx(h,sa,12),hx(h,sa*.87,22),hx(h,sa*.93,36),hx(h,sa*.77,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -849,7 +849,7 @@ async function geocode(city,cc){const C=String(cc||'').toUpperCase(),lc=C.toLowe
   const gz=gazetteer(city,cc);if(gz)return gz;
   throw 0}
 const flagOf=c=>String.fromCodePoint(...[...String(c).toUpperCase()].map(x=>0x1F1E6+x.charCodeAt(0)-65));
-function welcomeHTML(){return `<div class="wl"><div class="lgb"><b>🕌</b><small>ATTAWQIT</small></div><h1>${tx('wTitle')}</h1><p>${tx('wText')}</p>
+function welcomeHTML(){return `<div class="wl"><div class="lgb"><img src="attawqit-logo.png" alt="Attawqit" style="width:100%;height:100%;object-fit:cover;border-radius:14px"></div><h1>${tx('wTitle')}</h1><p>${tx('wText')}</p>
   <button class="big" onclick="autoFind()">📍 ${tx('wFind')}</button>
   <div class="wsel"><select id="wk" onchange="cityDraw()">${CTRY.map(c=>`<option value="${c}" ${c===(PR.cc||'FR')?'selected':''}>${flagOf(c)} ${esc(cname(c))}</option>`).join('')}</select></div>
 <div id="wcity"><input id="wq" placeholder="${esc(tx('cityPh'))}" style="${inpStyle}" onkeydown="if(event.key==='Enter')wCitySearch()"></div>
@@ -906,7 +906,7 @@ function appView(n){setTimeout(wxFill,30);
       const ex=[...(M.jumua?[[tx('jumua'),fmt(M.jumua)]]:[]),[tx('midnight'),fmt(hm2(mg+nt/2))],[tx('lastThird'),fmt(hm2(mg+nt*2/3))]];
       body=`<div class="pg l-${['grid','glass','neon','halo','hud','ambre','minuit','ivoire','arabesque'].includes(PR.lay)?PR.lay:'neon'}">${['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'].map(cd).join('')}</div><div class="ex">${ex.map(([a,b])=>`<div><span>${esc(a)}</span><b>${b}</b></div>`).join('')}</div>`}
   }
-  $('#app').innerHTML=`<div class="mob">${head||((PR.dir||SLUG)?selBanner():'')}${body}${h==='#mosquee'&&SLUG?`<div class="mute" style="font-size:.75rem;text-align:center;margin-top:10px">Fiche ${M.loaded?'chargée depuis la base':'NON chargée'} · annonces : ${(M.anns||[]).length} · photos : ${(M.photos||[]).filter(imgOk).length}</div>`:''}</div>${nav}`;
+  $('#app').innerHTML=`<div class="mob">${head||((PR.dir||SLUG)?selBanner():'')}${head?'':'<div class="topLogo"><a href="#" onclick="goTo(\'\');return false" aria-label="Attawqit"><img src="attawqit-logo.png" alt="Attawqit"></a></div>'}${body}${h==='#mosquee'&&SLUG?`<div class="mute" style="font-size:.75rem;text-align:center;margin-top:10px">Fiche ${M.loaded?'chargée depuis la base':'NON chargée'} · annonces : ${(M.anns||[]).length} · photos : ${(M.photos||[]).filter(imgOk).length}</div>`:''}</div>${nav}`;
   if(h==='#qibla')bindQibla();
 }
 
@@ -1006,8 +1006,8 @@ let TOUCHAT=0;['pointerdown','touchstart','mousedown'].forEach(ev=>document.addE
 setInterval(async()=>{if(SLUG)await loadRemote(SLUG);else applyPersonal();const t=await getTimes();if(t)T=t},3600000);
 setInterval(async()=>{if(SLUG){await loadRemote(SLUG,true);const t=await getTimes();if(t)T=t}},60000);
 try{applyPal()}catch(e){}
+
+;(function(){try{const P=new URLSearchParams(location.search);const q=P.get('q');if(!q)return;PR.city=q;PR.cc=(P.get('c')||PR.cc||'FR');savePR();location.hash='#proche';const t=setInterval(()=>{if($('#qc')){clearInterval(t);searchCity()}},200);setTimeout(()=>clearInterval(t),8000)}catch(e){}})();
 </script>
 </body>
 </html>
-
-;(function(){try{const P=new URLSearchParams(location.search);const q=P.get('q');if(!q)return;PR.city=q;PR.cc=(P.get('c')||PR.cc||'FR');savePR();location.hash='#proche';const t=setInterval(()=>{if($('#qc')){clearInterval(t);searchCity()}},200);setTimeout(()=>clearInterval(t),8000)}catch(e){}})();
