@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=105,H=(185+B*47)%360;
+(function(){var B=112,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 var c=[hx(H,75,12),hx(H,65,22),hx(H,70,36),hx(H,58,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -99,7 +99,7 @@ async function runCity(){if(busy)return;const city=$('#cq').value.trim(),cc=$('#
     if(rows.length){const r=await sb.from('mosque_directory').upsert(rows,{onConflict:'osm_id'});log(r.error?'  ✘ '+r.error.message:'✔ '+rows.length+' mosquées enregistrées')}
   }catch(er){log('  ✘ '+er.message)}finally{busy=false;$('#goc').disabled=false}}
 async function init(){const {data}=await sb.auth.getSession();U=data.session&&data.session.user;U?home():login()}
-function login(){const ao0=document.getElementById('adminOnly');if(ao0)ao0.style.display='none';app.innerHTML=`<div style="text-align:center;margin:4px 0 10px"><img src="attawqit-logo.jpg" alt="Attawqit" style="width:84px;height:84px;border-radius:50%;object-fit:cover"></div><h1>Attawqit — administration du site</h1><div class="card"><label>E-mail</label><input id="e" type="email"><label>Mot de passe</label><input id="p" type="password"><button id="in">Connexion</button></div>`;
+function login(){const ao0=document.getElementById('adminOnly');if(ao0)ao0.style.display='none';app.innerHTML=`<div style="text-align:center;margin:4px 0 10px"><img src="attawqit-logo.png" alt="Attawqit" style="width:84px;height:84px;border-radius:50%;object-fit:cover"></div><h1>Attawqit — administration du site</h1><div class="card"><label>E-mail</label><input id="e" type="email"><label>Mot de passe</label><input id="p" type="password"><button id="in">Connexion</button></div>`;
   $('#in').onclick=async()=>{const {error}=await sb.auth.signInWithPassword({email:$('#e').value.trim(),password:$('#p').value});error?alert(error.message):init()}}
 async function home(){(async()=>{const ao=document.getElementById('adminOnly');const rr=await sb.from('app_admins').select('user_id').eq('user_id',U.id);if(ao)ao.style.display=(rr.data&&rr.data.length)?'block':'none'})();
   const r=await sb.from('app_admins').select('user_id').eq('user_id',U.id);
@@ -162,6 +162,23 @@ init();
   purge.onclick=async()=>{if(!confirm('Supprimer TOUTES les mosquées importées de l’annuaire ? Les mosquées inscrites ne sont pas touchées.'))return;
     const r=await sb.from('mosque_directory').delete({count:'exact'}).not('osm_id','is',null);alert(r.error?('Erreur : '+r.error.message):((r.count??'Toutes les')+' mosquée(s) supprimée(s).'))};
   const host=document.getElementById('adminOnly')||document.body;host.appendChild(purge);
+})();
+</script>
+<hr><h2>Corriger une mosquée</h2><p style="color:#bbb">Recherche une mosquée inscrite et ouvre sa fiche comme si tu étais son gestionnaire.</p><input id="msq" placeholder="Nom ou ville"><button id="msqgo">Rechercher</button><div id="msqres" style="margin-top:10px"></div>
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  async function search(){const q=($('msq').value||'').trim();const box=$('msqres');
+    if(q.length<2){box.textContent='Tape au moins 2 lettres.';return}
+    box.textContent='Recherche…';
+    const r=await sb.from('mosques').select('id,name,city,country').or('name.ilike.%'+q+'%,city.ilike.%'+q+'%').limit(40);
+    if(r.error){box.textContent='Erreur : '+r.error.message;return}
+    const rows=r.data||[];
+    if(!rows.length){box.textContent='Aucune mosquée inscrite trouvée.';return}
+    box.innerHTML=rows.map(m=>'<div style="border:1px solid #ffffff33;border-radius:14px;padding:10px;margin:6px 0"><b>'+esc(m.name)+'</b><br><small>'+esc(m.city||'')+' · '+esc(m.country||'')+'</small><div><a href="gestion.html?edit='+encodeURIComponent(m.id)+'" target="_blank" rel="noopener" style="display:inline-block;margin-top:6px;padding:8px 14px;border-radius:12px;background:#fae3a5;color:#2a1a05;font-weight:700;text-decoration:none">Corriger cette mosquée</a></div></div>').join('');
+  }
+  $('msqgo').onclick=search;
+  $('msq').onkeydown=e=>{if(e.key==='Enter')search()};
 })();
 </script>
 </div></body></html>
