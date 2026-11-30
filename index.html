@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=120,H=(185+B*47)%360;
+(function(){var B=121,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 function ap(h,sa){sa=sa==null?75:sa;var c=[hx(h,sa,12),hx(h,sa*.87,22),hx(h,sa*.93,36),hx(h,sa*.77,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -335,6 +335,10 @@ body.app .mob .pg.l-arabesque .pc.next *{color:#ffffff!important;-webkit-text-fi
 body.app .mob .pg.l-arabesque .pc.next i{background:#5a5f8f!important;color:#f3d7c4!important}
 body.app .mob .pg.l-arabesque .bl{color:#5a4a6b!important;margin-bottom:6px!important}
 body.app .mob .pg.l-arabesque .pc.next .bl{color:#ffffff!important}
+.t2foot{min-height:min(10vh,76px)!important;overflow:visible!important}
+.t2qr{width:min(9vh,64px)!important;height:min(9vh,64px)!important;padding:3px!important}
+.t2idq{flex:0 0 auto!important}
+.t2id{font-size:clamp(.6rem,min(1.4vh,1.3vw),.9rem)!important}
 </style>
 </head>
 <body>
@@ -384,7 +388,7 @@ function nextPrayer(){
   const f=[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(v=>String(v).padStart(2,'0')).join(':');
   return {p:n.p,left:f};
 }
-const DUR={phones:10,athkar:5}; // minutes
+const DUR={phones:5,athkar:5}; // minutes
 const ATHKAR=[
  {ar:'أَسْتَغْفِرُ الله، أَسْتَغْفِرُ الله، أَسْتَغْفِرُ الله',fr:'Astaghfiru Allah (×3)'},
  {ar:'اللّهُمَّ أَنْتَ السَّلامُ، وَمِنْكَ السَّلام، تَبارَكْتَ يا ذا الجَلالِ وَالإِكْرام',fr:'Allahumma anta Essalam wa mineka Essalam, tabarakta ya dhal djalali wel ikram'},
