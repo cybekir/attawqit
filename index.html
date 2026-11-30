@@ -19,7 +19,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=131,H=(185+B*47)%360;
+(function(){var B=132,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 function ap(h,sa){sa=sa==null?75:sa;var c=[hx(h,sa,12),hx(h,sa*.87,22),hx(h,sa*.93,36),hx(h,sa*.77,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -641,15 +641,15 @@ function pickDir(i){const m=NEARROWS[i];if(!m)return;
   PR.dir={id:m.osm_id,name:m.name,address:m.address||'',city:m.city||'',lat:+m.lat,lng:+m.lng,country:m.country||PR.cc||'FR'};
   if(!PR.mset){const k=CCM[PR.dir.country]||3,p=ANG[k];PR.method=k;if(p){PR.fa=p[0];PR.ia=p[1];PR.imin=p[1]==null?90:null}}
   try{localStorage.removeItem('fav_slug')}catch(e){}savePR();(async()=>{try{applyPersonal();T=await getTimes()}catch(e){}if(location.hash!=='')location.hash='';view()})()}
-async function searchCity(){const RUN=(window.SRUN=(window.SRUN||0)+1);LASTR=null;{const _n=document.getElementById('nl');if(_n)_n.innerHTML='<div style="display:flex;justify-content:center;padding:24px"><div class="atw-ring"></div></div>'}const rr=x=>{if(RUN===window.SRUN)renderRows(x,true)};const city=$('#qc').value.trim(),cc=$('#qk').value,nl=$('#nl');if(!city)return;PR.city=city;PR.cc=cc;savePR();
-  nl.innerHTML=`<div class="glass">${tx('searching')}</div>`;let p;
+async function searchCity(){const RUN=(window.SRUN=(window.SRUN||0)+1);LASTR=null;const stat=(box,on)=>{let e=document.getElementById('sstat');if(on){if(!e){e=document.createElement('div');e.id='sstat';e.className='glass';e.style.opacity='.8';box.prepend(e)}e.textContent=tx('searching')}else if(e)e.remove()};{const _n=document.getElementById('nl');if(_n)_n.innerHTML='<div style="display:flex;justify-content:center;padding:24px"><div class="atw-ring"></div></div>'}const rr=x=>{if(RUN===window.SRUN)renderRows(x,true)};const city=$('#qc').value.trim(),cc=$('#qk').value,nl=$('#nl');if(!city)return;PR.city=city;PR.cc=cc;savePR();
+  stat(nl,true);let p;
   try{p=await geocode(city,cc)}catch(e){const dbr=await cityDb(city,cc);if(dbr.length){const c0={lat:dbr[0].lat,lng:dbr[0].lng};dbr.forEach(m=>{m.reg=0;m.d=km(c0.lat,c0.lng,m.lat,m.lng)});LASTCITY=c0;wShow(dbr.sort((a,b)=>a.d-b.d),true);return}const nr=await nameRows(city,cc);if(nr.length){injectDir(nr);const c0={lat:nr[0].lat,lng:nr[0].lng};nr.forEach(m=>{m.reg=0;m.d=km(c0.lat,c0.lng,m.lat,m.lng)});LASTCITY=c0;renderRows(nr,true);return}
     nl.innerHTML=`<div class="glass">${tx('cityNF')}</div>`;return}
   const near=r=>(r||[]).map(m=>{m.d=km(p.lat,p.lng,m.lat,m.lng);return m}).filter(m=>m.d<=60).sort((a,b)=>a.d-b.d);
   LASTCITY=p;const rs=await smartRows(p,r=>{const n=near(r);if(n.length)rr(n)});const fin=near(rs);
   if(fin.length)rr(fin);
   // Recherche directe dans toute la ville (zone administrative OpenStreetMap)
-  nl.innerHTML=`<div class="glass">${tx('searching')}</div>`;
+  stat(nl,true);
   // Méthode Gemini : zone géographique de la ville (Nominatim), puis Overpass sur cette zone (lieux de culte + bâtiments mosquée), puis recherches de noms
   let bb=null;try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+enc(city+', '+cc));const a=await r.json();if(Array.isArray(a)&&a[0]&&Array.isArray(a[0].boundingbox)){const[s0,n0,w0,e0]=a[0].boundingbox.map(Number);const pl=Math.max(0.03,(n0-s0)*0.15),pg=Math.max(0.03,(e0-w0)*0.15);bb=[s0-pl,w0-pg,n0+pl,e0+pg]}}catch(e){}
   const sc=bb?`(${bb[0].toFixed(5)},${bb[1].toFixed(5)},${bb[2].toFixed(5)},${bb[3].toFixed(5)})`:`(area.a)`;
@@ -661,7 +661,7 @@ async function searchCity(){const RUN=(window.SRUN=(window.SRUN||0)+1);LASTR=nul
   const ref=p;rows.forEach(m=>{m.d=km(ref.lat,ref.lng,m.lat,m.lng)});
   const found=rows.filter(m=>m.d<=60).sort((a,b)=>a.d-b.d);
   const merged=[];[...fin,...found].forEach(m=>{if(!merged.some(x=>x.osm_id===m.osm_id||(km(x.lat,x.lng,m.lat,m.lng)<.05&&sameName(x.name,m.name))))merged.push(m)});merged.sort((x,y)=>(x.d||0)-(y.d||0));
-  if(merged.length){rr(merged);return}
+  if(merged.length){stat(nl,false);rr(merged);return}
   const err=(SRCERR&&SRCERR.length)?'<br><small>Détail : '+esc(SRCERR.join(' ; '))+'</small>':'';
   nl.innerHTML=`<div class="glass">Aucune mosquée trouvée à ${esc(city)} (rayon de 60 km). Vérifie l’orthographe, ou ajoute la mosquée si elle n’est pas encore listée.${err}</div>`}
 async function findNear(){const nl=$('#nl');nl.innerHTML=`<div class="glass">${tx('searching')}</div>`;let p;
