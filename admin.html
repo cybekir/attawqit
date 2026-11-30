@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=112,H=(185+B*47)%360;
+(function(){var B=115,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 var c=[hx(H,75,12),hx(H,65,22),hx(H,70,36),hx(H,58,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -171,9 +171,11 @@ init();
   async function search(){const q=($('msq').value||'').trim();const box=$('msqres');
     if(q.length<2){box.textContent='Tape au moins 2 lettres.';return}
     box.textContent='Recherche…';
-    const r=await sb.from('mosques').select('id,name,city,country').or('name.ilike.%'+q+'%,city.ilike.%'+q+'%').limit(40);
+    const r=await sb.from('mosques').select('id,name,city,country').limit(3000);
     if(r.error){box.textContent='Erreur : '+r.error.message;return}
-    const rows=r.data||[];
+    const nk=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]/g,'');
+    const qk=nk(q);
+    const rows=(r.data||[]).filter(m=>nk(m.name).includes(qk)||nk(m.city).includes(qk)||nk(m.name+m.city).includes(qk)).slice(0,60);
     if(!rows.length){box.textContent='Aucune mosquée inscrite trouvée.';return}
     box.innerHTML=rows.map(m=>'<div style="border:1px solid #ffffff33;border-radius:14px;padding:10px;margin:6px 0"><b>'+esc(m.name)+'</b><br><small>'+esc(m.city||'')+' · '+esc(m.country||'')+'</small><div><a href="gestion.html?edit='+encodeURIComponent(m.id)+'" target="_blank" rel="noopener" style="display:inline-block;margin-top:6px;padding:8px 14px;border-radius:12px;background:#fae3a5;color:#2a1a05;font-weight:700;text-decoration:none">Corriger cette mosquée</a></div></div>').join('');
   }
