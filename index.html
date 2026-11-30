@@ -19,7 +19,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=132,H=(185+B*47)%360;
+(function(){var B=135,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 function ap(h,sa){sa=sa==null?75:sa;var c=[hx(h,sa,12),hx(h,sa*.87,22),hx(h,sa*.93,36),hx(h,sa*.77,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -225,7 +225,7 @@ body.app .pc.next .bl{color:#ffffff!important}
 .qb.ok #qneedle path{stroke:#5fe08a!important;fill:#5fe08a!important}
 .qb.ok #qhint{color:#5fe08a!important;font-weight:700}
 .topLogo{display:flex;justify-content:center;margin:2px 0 4px}
-.topLogo img{height:clamp(54px,9vh,80px);width:auto;max-width:60vw;object-fit:contain;border-radius:14px}
+.topLogo img{width:76px!important;height:76px!important;max-width:none!important;border-radius:8px!important;object-fit:contain!important;display:block;background:#fff}
 .hd{flex-direction:column!important;align-items:center!important;gap:4px!important}
 .hb{align-self:flex-end;order:1}
 .cdn{order:2;align-self:center;text-align:center}
@@ -235,7 +235,7 @@ body.app .mob .pg .pc,body.app .mob .pg .pc.next{min-height:0!important;height:1
 body.app .mob .pg{grid-auto-flow:row!important}
 .hd{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;gap:6px!important}
 .topLogo{order:0;margin:0!important;display:block!important}
-.topLogo a{display:block;width:46px;height:46px;border-radius:10px;overflow:hidden}
+.topLogo a{display:inline-block;width:84px;height:84px;border-radius:10px;overflow:hidden;background:#fff;padding:4px;box-sizing:border-box}
 .topLogo img{width:46px!important;height:46px!important;max-width:none!important;border-radius:10px!important;object-fit:cover!important;display:block}
 .hb{order:1;margin-left:auto;display:flex;gap:10px}
 .cdn{order:2;width:100%;text-align:center!important;align-self:center!important}
