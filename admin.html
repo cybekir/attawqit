@@ -18,7 +18,7 @@ async function geoAny(q,cc){try{const r=await fetch('https://nominatim.openstree
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=137,H=(185+B*47)%360;
+(function(){var B=140,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 var c=[hx(H,75,12),hx(H,65,22),hx(H,70,36),hx(H,58,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -53,7 +53,7 @@ pre{background:#00000044;padding:10px;border-radius:12px;overflow:auto;color:#e8
 #csvlog,#gestionLog{min-height:0}
 a{color:#fae3a5}
 </style></head><body>
-<div style="text-align:center;margin:8px 0 10px"><div style="display:inline-block;background:#fff;border-radius:10px;padding:4px"><img src="attawqit-logo.png" alt="Attawqit" style="width:84px;height:84px;object-fit:contain;display:block"></div></div>
+<div style="text-align:center;margin:8px 0 10px"><div style="display:inline-block;background:#fff;border-radius:10px;padding:4px"><a href="admin.html" aria-label="Accueil" style="display:inline-block;line-height:0;text-decoration:none"><img src="attawqit-logo.png" alt="Attawqit" style="width:84px;height:84px;object-fit:contain;display:block"></a></div></div>
 <main id="app"></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 <script>
@@ -117,7 +117,7 @@ async function runCity(){if(busy)return;const city=$('#cq').value.trim(),cc=$('#
     if(rows.length){const r=await sb.from('mosque_directory').upsert(rows,{onConflict:'osm_id'});log(r.error?'  ✘ '+r.error.message:'✔ '+rows.length+' mosquées enregistrées')}
   }catch(er){log('  ✘ '+er.message)}finally{busy=false;$('#goc').disabled=false}}
 async function init(){const {data}=await sb.auth.getSession();U=data.session&&data.session.user;U?home():login()}
-function login(){const ao0=document.getElementById('adminOnly');if(ao0)ao0.style.display='none';app.innerHTML=`<div style="text-align:center;margin:4px 0 10px"><img src="attawqit-logo.png" alt="Attawqit" style="width:84px;height:84px;border-radius:10px;object-fit:cover"></div><h1>Attawqit — administration du site</h1><div class="card"><label>E-mail</label><input id="e" type="email"><label>Mot de passe</label><input id="p" type="password"><button id="in">Connexion</button></div>`;
+function login(){const ao0=document.getElementById('adminOnly');if(ao0)ao0.style.display='none';app.innerHTML=`<div style="text-align:center;margin:4px 0 10px"><a href="admin.html" aria-label="Accueil" style="display:inline-block;line-height:0;text-decoration:none"><img src="attawqit-logo.png" alt="Attawqit" style="width:84px;height:84px;border-radius:10px;object-fit:cover"></a></div><h1>Attawqit — administration du site</h1><div class="card"><label>E-mail</label><input id="e" type="email"><label>Mot de passe</label><input id="p" type="password"><button id="in">Connexion</button></div>`;
   $('#in').onclick=async()=>{const {error}=await sb.auth.signInWithPassword({email:$('#e').value.trim(),password:$('#p').value});error?alert(error.message):init()}}
 async function home(){(async()=>{const ao=document.getElementById('adminOnly');const rr=await sb.from('app_admins').select('user_id').eq('user_id',U.id);if(ao)ao.style.display=(rr.data&&rr.data.length)?'block':'none'})();
   const r=await sb.from('app_admins').select('user_id').eq('user_id',U.id);
@@ -242,4 +242,33 @@ init();
   };
 })();
 </script>
-</div></body></html>
+</div>
+<style>
+.ad-nav{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;gap:8px;padding:10px 0;margin:6px 0 12px;background:#1b1338ee;backdrop-filter:blur(4px)}
+.ad-nav button{margin:0;padding:9px 14px;border-radius:999px;font-size:.95rem;background:#ffffff1a;color:#f3eefc;border:1px solid #ffffff33;font-weight:600}
+.ad-nav button.on{background:#fae3a5;color:#2a1a05;border-color:#fae3a5}
+.ad-sec h2:first-child{margin-top:0;border-top:0;padding-top:0}
+</style>
+<script>
+(function(){
+  const root=document.getElementById('adminOnly'); if(!root)return;
+  const hs=[...root.children].filter(e=>e.tagName==='H2');
+  if(!hs.length)return;
+  const secs=[];
+  hs.forEach((h,i)=>{
+    const stop=hs[i+1]||null;
+    const sec=document.createElement('section');sec.className='ad-sec';sec.style.display='none';
+    root.insertBefore(sec,h);
+    const list=[];let cur=h;
+    while(cur&&cur!==stop){list.push(cur);cur=cur.nextElementSibling||cur.nextSibling;if(cur&&cur.nodeType===1&&cur.parentNode!==root)break}
+    list.forEach(x=>{if(x.nodeType===1&&x.tagName==='HR')x.remove();else sec.appendChild(x)});
+    secs.push({sec,title:(sec.querySelector('h2')||{}).textContent||('Section '+(i+1))});
+  });
+  const nav=document.createElement('div');nav.className='ad-nav';
+  const show=k=>{secs.forEach((s,i)=>{s.sec.style.display=i===k?'block':'none'});[...nav.children].forEach((b,i)=>b.classList.toggle('on',i===k));window.scrollTo({top:0,behavior:'smooth'})};
+  secs.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.title.replace(/\s+/g,' ').trim();b.onclick=()=>show(i);nav.appendChild(b)});
+  root.insertBefore(nav,root.firstChild);
+  show(0);
+})();
+</script>
+</body></html>
