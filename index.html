@@ -20,7 +20,7 @@ const LIM_KM=new URLSearchParams(location.search).get("pro")==="1"?Infinity:3;
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=137,H=(185+B*47)%360;
+(function(){var B=141,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 function ap(h,sa){sa=sa==null?75:sa;var c=[hx(h,sa,12),hx(h,sa*.87,22),hx(h,sa*.93,36),hx(h,sa*.77,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -616,8 +616,8 @@ async function nearRows(p,cc){
   for(const d of [.15,.4,1.2,4]){
     const bb=`lat=gte.${p.lat-d}&lat=lte.${p.lat+d}&lng=gte.${p.lng-d}&lng=lte.${p.lng+d}`;
     try{const [a,b]=await Promise.all([
-      fetch(`${SB}/mosques?select=id,slug,name,city,address,lat,lng,country&show_on_map=eq.true&${bb}&limit=500`,H).then(r=>r.json()),
-      fetch(`${SB}/mosque_directory?select=osm_id,name,city,address,lat,lng,country&claimed_mosque_id=is.null${cc?'&country=eq.'+encodeURIComponent(cc):''}&${bb}&limit=500`,H).then(r=>r.json())]);
+      fetch(`${SB}/mosques?select=id,slug,name,city,address,lat,lng,country,phone&show_on_map=eq.true&${bb}&limit=500`,H).then(r=>r.json()),
+      fetch(`${SB}/mosque_directory?select=osm_id,name,city,address,lat,lng,country,phone&claimed_mosque_id=is.null${cc?'&country=eq.'+encodeURIComponent(cc):''}&${bb}&limit=500`,H).then(r=>r.json())]);
       reg=(Array.isArray(a)?a:[]).filter(m=>matchesCountry(m.country,cc));dir=(Array.isArray(b)?b:[]).filter(m=>matchesCountry(m.country,cc))}catch(e){break}
     if(reg.length+dir.length>=10)break;
   }
@@ -626,11 +626,12 @@ async function nearRows(p,cc){
   all.forEach(m=>m.d=km(p.lat,p.lng,m.lat,m.lng));all.sort((a,b)=>a.d-b.d);return all.slice(0,40)}
 let SHOWN=10,LASTR=null;
 function moreRows(){SHOWN+=15;if(LASTR)renderRows(LASTR[0],LASTR[1],LASTR[2],true)}
+function rr2(rows){renderRows(rows,null,'#nl',true)}
 function renderRows(rows,city,tgt,keep){const nl=$(tgt||'#nl');NEARROWS=rows;if(!keep)SHOWN=10;LASTR=[rows,city,tgt];
   const cb=city?`<div class="glass"><button class="opt" onclick="useCityPos()">${tx('useCity')}</button></div>`:'';
   if(!rows.length){nl.innerHTML=cb+`<div class="glass">${tx('none')}</div>`;return}
   const hdr=`<div class="glass"><b>${rows.length} mosqu?e(s) trouv?e(s)</b></div>`;
-  nl.innerHTML=cb+hdr+rows.slice(0,SHOWN).map((m,i)=>`<div class="glass"><b>${esc(m.name)}</b><p>${esc([m.address,m.city].filter(Boolean).join(', '))}</p><p>${m.d<10?m.d.toFixed(1):Math.round(m.d)} km</p>
+  nl.innerHTML=cb+hdr+rows.slice(0,SHOWN).map((m,i)=>`<div class="glass"><b>${esc(m.name)}</b><p>${esc([m.address,m.city].filter(Boolean).join(', '))}</p>${m.phone?`<p>📞 <a href="tel:${esc(String(m.phone).replace(/\s/g,''))}" style="color:inherit">${esc(m.phone)}</a></p>`:''}<p>${m.d<10?m.d.toFixed(1):Math.round(m.d)} km</p>
     ${m.reg?'':`<p style="font-size:.85rem;opacity:.75">${tx('notOpen')}</p>`}
     <button class="opt on" ${m.reg?`data-s="${esc(m.slug)}"`:`data-d="${i}"`}>${tx('saveMosque')}</button>
     <a class="opt" style="text-decoration:none;display:inline-block" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${+m.lat},${+m.lng}">${tx('route')}</a>
@@ -645,6 +646,13 @@ function pickDir(i){const m=NEARROWS[i];if(!m)return;
   PR.dir={id:m.osm_id,name:m.name,address:m.address||'',city:m.city||'',lat:+m.lat,lng:+m.lng,country:m.country||PR.cc||'FR'};
   if(!PR.mset){const k=CCM[PR.dir.country]||3,p=ANG[k];PR.method=k;if(p){PR.fa=p[0];PR.ia=p[1];PR.imin=p[1]==null?90:null}}
   try{localStorage.removeItem('fav_slug')}catch(e){}savePR();(async()=>{try{applyPersonal();T=await getTimes()}catch(e){}if(location.hash!=='')location.hash='';view()})()}
+async function enrichNums(list,RUN){let changed=false;
+  for(const m of list.slice(0,12)){if(RUN!==window.SRUN)return;
+    if(!m||/^\d/.test(String(m.address||'')))continue;
+    try{const r=await fetch('https://nominatim.openstreetmap.org/reverse?format=json&zoom=18&addressdetails=1&lat='+m.lat+'&lon='+m.lng+'&accept-language=fr');const j=await r.json();const a=j.address||{};
+      if(a.house_number){m.address=(a.house_number+' '+(a.road||m.address||'')).trim();changed=true}}catch(e){}
+    await new Promise(z=>setTimeout(z,1100))}
+  if(changed&&RUN===window.SRUN)rr2(list)}
 async function searchCity(){const RUN=(window.SRUN=(window.SRUN||0)+1);LASTR=null;const stat=(box,on)=>{let e=document.getElementById('sstat');if(on){if(!e){e=document.createElement('div');e.id='sstat';e.className='glass';e.style.opacity='.8';box.prepend(e)}e.textContent=tx('searching')}else if(e)e.remove()};{const _n=document.getElementById('nl');if(_n)_n.innerHTML='<div style="display:flex;justify-content:center;padding:24px"><div class="atw-ring"></div></div>'}const rr=x=>{if(RUN===window.SRUN)renderRows(x,true)};const city=$('#qc').value.trim(),cc=$('#qk').value,nl=$('#nl');if(!city)return;PR.city=city;PR.cc=cc;savePR();
   stat(nl,true);let p;
   try{p=await geocode(city,cc)}catch(e){const dbr=await cityDb(city,cc);if(dbr.length){const c0={lat:dbr[0].lat,lng:dbr[0].lng};dbr.forEach(m=>{m.reg=0;m.d=km(c0.lat,c0.lng,m.lat,m.lng)});LASTCITY=c0;wShow(dbr.sort((a,b)=>a.d-b.d),true);return}const nr=await nameRows(city,cc);if(nr.length){injectDir(nr);const c0={lat:nr[0].lat,lng:nr[0].lng};nr.forEach(m=>{m.reg=0;m.d=km(c0.lat,c0.lng,m.lat,m.lng)});LASTCITY=c0;renderRows(nr,true);return}
@@ -665,7 +673,7 @@ async function searchCity(){const RUN=(window.SRUN=(window.SRUN||0)+1);LASTR=nul
   const ref=p;rows.forEach(m=>{m.d=km(ref.lat,ref.lng,m.lat,m.lng)});
   const found=rows.filter(m=>m.d<=LIM_KM).sort((a,b)=>a.d-b.d);
   const merged=[];[...fin,...found].forEach(m=>{if(!merged.some(x=>x.osm_id===m.osm_id||(km(x.lat,x.lng,m.lat,m.lng)<.05&&sameName(x.name,m.name))))merged.push(m)});merged.sort((x,y)=>(x.d||0)-(y.d||0));
-  if(merged.length){stat(nl,false);rr(merged);return}
+  if(merged.length){stat(nl,false);rr(merged);enrichNums(merged,RUN);return}
   const err=(SRCERR&&SRCERR.length)?'<br><small>Détail : '+esc(SRCERR.join(' ; '))+'</small>':'';
   nl.innerHTML=`<div class="glass">Aucune mosquée trouvée à ${esc(city)} (rayon de ${LIM_KM===Infinity?'la zone':LIM_KM+' km'}). Vérifie l’orthographe, ou ajoute la mosquée si elle n’est pas encore listée.${err}</div>`}
 async function findNear(){const nl=$('#nl');nl.innerHTML=`<div class="glass">${tx('searching')}</div>`;let p;
@@ -801,7 +809,7 @@ async function cityOf(p){if(p.cityName)return p.cityName;if(p._city!==undefined)
   return p._city}
 
 async function cityDb(q,cc){try{const C=String(cc||'').toUpperCase(),k=encodeURIComponent('*'+q+'*');
-  const r=await fetch(`${SB}/mosque_directory?select=osm_id,name,city,address,lat,lng,country&city=ilike.${k}&country=eq.${C}&limit=60`,{headers:{apikey:KEYSB}});
+  const r=await fetch(`${SB}/mosque_directory?select=osm_id,name,city,address,lat,lng,country,phone&city=ilike.${k}&country=eq.${C}&limit=60`,{headers:{apikey:KEYSB}});
   const j=await r.json();return Array.isArray(j)?j:[]}catch(e){return[]}}
 async function nameRows(q,cc){try{const j=await(await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=25&q=${enc('mosque '+q)}&countrycodes=${String(cc||'').toLowerCase()}&accept-language=${LG()}`)).json();
   return(Array.isArray(j)?j:[]).map(x=>nomRow(x,cc)).filter(Boolean)}catch(e){return[]}}
