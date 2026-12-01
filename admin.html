@@ -18,7 +18,7 @@ async function geoAny(q,cc){try{const r=await fetch('https://nominatim.openstree
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=140,H=(185+B*47)%360;
+(function(){var B=143,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 var c=[hx(H,75,12),hx(H,65,22),hx(H,70,36),hx(H,58,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -224,7 +224,8 @@ init();
     const qk=nk(q);
     const rows=(r.data||[]).filter(m=>nk(m.name).includes(qk)||nk(m.city).includes(qk)||nk(m.name+m.city).includes(qk)).slice(0,60);
     if(!rows.length){box.textContent='Aucune mosquée inscrite trouvée.';return}
-    box.innerHTML=rows.map(m=>'<div style="border:1px solid #ffffff33;border-radius:14px;padding:10px;margin:6px 0"><b>'+esc(m.name)+'</b><br><small>'+esc(m.city||'')+' · '+esc(m.country||'')+'</small><div><a href="gestion.html?edit='+encodeURIComponent(m.id)+'" target="_blank" rel="noopener" style="display:inline-block;margin-top:6px;padding:8px 14px;border-radius:12px;background:#fae3a5;color:#2a1a05;font-weight:700;text-decoration:none">Corriger cette mosquée</a></div></div>').join('');
+    box.innerHTML=rows.map(m=>'<div style="border:1px solid #ffffff33;border-radius:14px;padding:10px;margin:6px 0"><label style="cursor:pointer"><input type="checkbox" class="msqsel" data-id="'+m.id+'" style="width:auto;margin-right:8px"><b>'+esc(m.name)+'</b></label><br><small>'+esc(m.city||'')+' · '+esc(m.country||'')+'</small><div><a href="gestion.html?edit='+encodeURIComponent(m.id)+'" target="_blank" rel="noopener" style="display:inline-block;margin-top:6px;padding:8px 14px;border-radius:12px;background:#fae3a5;color:#2a1a05;font-weight:700;text-decoration:none">Corriger cette mosquée</a></div></div>').join('');
+    {const d=document.createElement('div');d.style.marginTop='10px';d.innerHTML='<button id="msqdel" class="alt" style="border-color:#ff8a8a;color:#ff8a8a">Supprimer les mosquées cochées</button>';box.appendChild(d);d.querySelector('#msqdel').onclick=async()=>{const ids=[...box.querySelectorAll('.msqsel:checked')].map(c=>c.dataset.id);if(!ids.length)return alert('Coche au moins une mosquée.');if(!confirm('Supprimer '+ids.length+' mosquée(s) de la base ? Cette action est définitive.'))return;const r=await sb.from('mosques').delete({count:'exact'}).in('id',ids);alert(r.error?('Erreur : '+r.error.message):((r.count??ids.length)+' mosquée(s) supprimée(s).'));search()}}
   }
   $('msqgo').onclick=search;
   $('msq').onkeydown=e=>{if(e.key==='Enter')search()};
@@ -242,6 +243,7 @@ init();
   };
 })();
 </script>
+<hr><h2>Maintenance</h2><p style="color:#bbb">Actions à utiliser avec précaution.</p><button id="purgeBtn" class="alt" style="border-color:#ff8a8a;color:#ff8a8a">Vider la liste de l’annuaire (pour réimporter)</button><script>document.getElementById('purgeBtn').onclick=async()=>{if(!confirm('Supprimer TOUTES les mosquées importées de l’annuaire ? Les mosquées inscrites ne sont pas touchées.'))return;const r=await sb.from('mosque_directory').delete({count:'exact'}).not('osm_id','is',null);alert(r.error?('Erreur : '+r.error.message):((r.count??'Toutes les')+' mosquée(s) supprimée(s) de l’annuaire.'))};</script>
 </div>
 <style>
 .ad-nav{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;gap:8px;padding:10px 0;margin:6px 0 12px;background:#1b1338ee;backdrop-filter:blur(4px)}
