@@ -18,7 +18,7 @@ async function geoAny(q,cc){try{const r=await fetch('https://nominatim.openstree
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=135,H=(185+B*47)%360;
+(function(){var B=136,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 var c=[hx(H,75,12),hx(H,65,22),hx(H,70,36),hx(H,58,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -211,7 +211,7 @@ init();
   };
 })();
 </script>
-<hr><h2>Chercher une ville (même recherche que les utilisateurs)</h2><p style="color:#bbb">Ouvre la recherche publique pour une ville, comme le ferait un utilisateur.</p><input id="vq" placeholder="Ville"><button id="vgo">Lancer la recherche</button><script>document.getElementById("vgo").onclick=()=>{const c=document.getElementById("vq").value.trim();if(c)location.href="index.html?q="+encodeURIComponent(c)+"&c=FR"};</script><hr><h2>Corriger une mosquée</h2><p style="color:#bbb">Recherche une mosquée inscrite et ouvre sa fiche comme si tu étais son gestionnaire.</p><input id="msq" placeholder="Nom ou ville"><button id="msqgo">Rechercher</button><div id="msqres" style="margin-top:10px"></div>
+<hr><h2>Chercher une ville (même recherche que les utilisateurs)</h2><p style="color:#bbb">Ouvre la recherche publique pour une ville, comme le ferait un utilisateur.</p><input id="vq" placeholder="Ville"><button id="vgo">Lancer la recherche</button><script>document.getElementById("vgo").onclick=()=>{const c=document.getElementById("vq").value.trim();if(c)location.href="index.html?q="+encodeURIComponent(c)+"&c=FR&pro=1"};</script><hr><h2>Corriger une mosquée</h2><p style="color:#bbb">Recherche une mosquée inscrite et ouvre sa fiche comme si tu étais son gestionnaire.</p><input id="msq" placeholder="Nom ou ville"><button id="msqgo">Rechercher</button><div id="msqres" style="margin-top:10px"></div>
 <script>
 (function(){
   const $=id=>document.getElementById(id);

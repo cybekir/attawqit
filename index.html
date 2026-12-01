@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <script>
+const LIM_KM=new URLSearchParams(location.search).get("pro")==="1"?Infinity:3;
 (function(){
   const st=document.createElement('style');
   st.textContent='#atw-busy{position:fixed;inset:0;display:none;align-items:center;justify-content:center;pointer-events:none;z-index:99999}#atw-busy.on{display:flex}#atw-busy .r{width:64px;height:64px;border-radius:50%;background:conic-gradient(from 0deg,#00e5ff,#7b2ff7,#ff3dcb,#ffd27a,#00e5ff);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% - 8px));mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% - 8px));animation:atwspin 1s linear infinite;filter:drop-shadow(0 0 10px #00e5ff88)}@keyframes atwspin{to{transform:rotate(360deg)}}';
@@ -19,7 +20,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=132,H=(185+B*47)%360;
+(function(){var B=136,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 function ap(h,sa){sa=sa==null?75:sa;var c=[hx(h,sa,12),hx(h,sa*.87,22),hx(h,sa*.93,36),hx(h,sa*.77,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -225,7 +226,7 @@ body.app .pc.next .bl{color:#ffffff!important}
 .qb.ok #qneedle path{stroke:#5fe08a!important;fill:#5fe08a!important}
 .qb.ok #qhint{color:#5fe08a!important;font-weight:700}
 .topLogo{display:flex;justify-content:center;margin:2px 0 4px}
-.topLogo img{height:clamp(54px,9vh,80px);width:auto;max-width:60vw;object-fit:contain;border-radius:14px}
+.topLogo img{width:76px!important;height:76px!important;max-width:none!important;border-radius:8px!important;object-fit:contain!important;display:block;background:#fff}
 .hd{flex-direction:column!important;align-items:center!important;gap:4px!important}
 .hb{align-self:flex-end;order:1}
 .cdn{order:2;align-self:center;text-align:center}
@@ -235,7 +236,7 @@ body.app .mob .pg .pc,body.app .mob .pg .pc.next{min-height:0!important;height:1
 body.app .mob .pg{grid-auto-flow:row!important}
 .hd{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;gap:6px!important}
 .topLogo{order:0;margin:0!important;display:block!important}
-.topLogo a{display:block;width:46px;height:46px;border-radius:10px;overflow:hidden}
+.topLogo a{display:inline-block;width:84px;height:84px;border-radius:10px;overflow:hidden;background:#fff;padding:4px;box-sizing:border-box}
 .topLogo img{width:46px!important;height:46px!important;max-width:none!important;border-radius:10px!important;object-fit:cover!important;display:block}
 .hb{order:1;margin-left:auto;display:flex;gap:10px}
 .cdn{order:2;width:100%;text-align:center!important;align-self:center!important}
@@ -645,7 +646,7 @@ async function searchCity(){const RUN=(window.SRUN=(window.SRUN||0)+1);LASTR=nul
   stat(nl,true);let p;
   try{p=await geocode(city,cc)}catch(e){const dbr=await cityDb(city,cc);if(dbr.length){const c0={lat:dbr[0].lat,lng:dbr[0].lng};dbr.forEach(m=>{m.reg=0;m.d=km(c0.lat,c0.lng,m.lat,m.lng)});LASTCITY=c0;wShow(dbr.sort((a,b)=>a.d-b.d),true);return}const nr=await nameRows(city,cc);if(nr.length){injectDir(nr);const c0={lat:nr[0].lat,lng:nr[0].lng};nr.forEach(m=>{m.reg=0;m.d=km(c0.lat,c0.lng,m.lat,m.lng)});LASTCITY=c0;renderRows(nr,true);return}
     nl.innerHTML=`<div class="glass">${tx('cityNF')}</div>`;return}
-  const near=r=>(r||[]).map(m=>{m.d=km(p.lat,p.lng,m.lat,m.lng);return m}).filter(m=>m.d<=60).sort((a,b)=>a.d-b.d);
+  const near=r=>(r||[]).map(m=>{m.d=km(p.lat,p.lng,m.lat,m.lng);return m}).filter(m=>m.d<=LIM_KM).sort((a,b)=>a.d-b.d);
   LASTCITY=p;const rs=await smartRows(p,r=>{const n=near(r);if(n.length)rr(n)});const fin=near(rs);
   if(fin.length)rr(fin);
   // Recherche directe dans toute la ville (zone administrative OpenStreetMap)
@@ -659,11 +660,11 @@ async function searchCity(){const RUN=(window.SRUN=(window.SRUN||0)+1);LASTR=nul
   let j=null;try{j=await ovp(q,30000)}catch(e){}
   const rows=[...((j&&j.elements)||[]).map(e=>osmRow(e,cc)),...nomExtra].filter(Boolean);
   const ref=p;rows.forEach(m=>{m.d=km(ref.lat,ref.lng,m.lat,m.lng)});
-  const found=rows.filter(m=>m.d<=60).sort((a,b)=>a.d-b.d);
+  const found=rows.filter(m=>m.d<=LIM_KM).sort((a,b)=>a.d-b.d);
   const merged=[];[...fin,...found].forEach(m=>{if(!merged.some(x=>x.osm_id===m.osm_id||(km(x.lat,x.lng,m.lat,m.lng)<.05&&sameName(x.name,m.name))))merged.push(m)});merged.sort((x,y)=>(x.d||0)-(y.d||0));
   if(merged.length){stat(nl,false);rr(merged);return}
   const err=(SRCERR&&SRCERR.length)?'<br><small>Détail : '+esc(SRCERR.join(' ; '))+'</small>':'';
-  nl.innerHTML=`<div class="glass">Aucune mosquée trouvée à ${esc(city)} (rayon de 60 km). Vérifie l’orthographe, ou ajoute la mosquée si elle n’est pas encore listée.${err}</div>`}
+  nl.innerHTML=`<div class="glass">Aucune mosquée trouvée à ${esc(city)} (rayon de ${LIM_KM===Infinity?'la zone':LIM_KM+' km'}). Vérifie l’orthographe, ou ajoute la mosquée si elle n’est pas encore listée.${err}</div>`}
 async function findNear(){const nl=$('#nl');nl.innerHTML=`<div class="glass">${tx('searching')}</div>`;let p;
   try{p=PR.pos=await getPos();savePR()}catch(e){nl.innerHTML=`<div class="glass">${geoMsg(e)}</div>`;return}
   const rs=await smartRows(p,r=>{if(r.length)renderRows(r)});renderRows(rs)}
@@ -862,7 +863,7 @@ async function autoFind(){const st=$('#wst');st.innerHTML=`<div class="wst">${tx
   try{p=await getPos();PR.pos=p;savePR()}catch(e){st.innerHTML=`<div class="wst bad">${geoMsg(e)}</div>`;showCity();return}
   const rows=await smartRows(p,r=>{if(r.length)wShow(r,false)});wShow(rows,false);if(rows.length)location.hash='#proche'}
 async function wCitySearch(){const c=($('#wq').value||'').trim();if(!c)return;PR.city=c;PR.cc=$('#wk').value;savePR();location.hash='#proche';setTimeout(()=>{if($('#qc'))searchCity()},250)}
-function wShow(rows,city){$('#wst').innerHTML=`<div class="wst">${tx(rows.length?'wFound':'wNone')}</div>`;renderRows(rows,city,'#wres');
+function wShow(rows,city){rows=(rows||[]).filter(m=>m.d==null||m.d<=LIM_KM);$('#wst').innerHTML=`<div class="wst">${tx(rows.length?'wFound':'wNone')}</div>`;renderRows(rows,city,'#wres');
   if(PR.pos||LASTCITY)$('#wres').insertAdjacentHTML('beforeend',`<p style="text-align:center"><button class="ghost" onclick="skipWelcome()">${tx('wLater')}</button></p>`)}
 async function skipWelcome(){if(!PR.pos&&LASTCITY){PR.pos=LASTCITY;savePR()}await refresh()}
 function toggleAd(k){PR.nf.a[k]=!PR.nf.a[k];savePR();view()}
