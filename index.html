@@ -20,7 +20,7 @@ const LIM_KM=new URLSearchParams(location.search).get("pro")==="1"?Infinity:3;
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=141,H=(185+B*47)%360;
+(function(){var B=142,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 function ap(h,sa){sa=sa==null?75:sa;var c=[hx(h,sa,12),hx(h,sa*.87,22),hx(h,sa*.93,36),hx(h,sa*.77,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -649,8 +649,13 @@ function pickDir(i){const m=NEARROWS[i];if(!m)return;
 async function enrichNums(list,RUN){let changed=false;
   for(const m of list.slice(0,12)){if(RUN!==window.SRUN)return;
     if(!m||/^\d/.test(String(m.address||'')))continue;
-    try{const r=await fetch('https://nominatim.openstreetmap.org/reverse?format=json&zoom=18&addressdetails=1&lat='+m.lat+'&lon='+m.lng+'&accept-language=fr');const j=await r.json();const a=j.address||{};
-      if(a.house_number){m.address=(a.house_number+' '+(a.road||m.address||'')).trim();changed=true}}catch(e){}
+    try{const q=encodeURIComponent(String(m.name)+', '+(m.city||'')+' '+(m.country||''));
+      const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=5&q='+q+'&accept-language=fr');const j=await r.json();
+      const hit=(j||[]).find(x=>x.address&&x.address.house_number&&km(m.lat,m.lng,+x.lat,+x.lon)<0.3);
+      if(hit){m.address=(hit.address.house_number+' '+(hit.address.road||m.address||'')).trim();changed=true}
+      else{const r2=await fetch('https://nominatim.openstreetmap.org/reverse?format=json&zoom=18&addressdetails=1&lat='+m.lat+'&lon='+m.lng+'&accept-language=fr');const j2=await r2.json();const a=j2.address||{};
+        if(a.house_number){m.address=(a.house_number+' '+(a.road||m.address||'')).trim();changed=true}}
+    }catch(e){}
     await new Promise(z=>setTimeout(z,1100))}
   if(changed&&RUN===window.SRUN)rr2(list)}
 async function searchCity(){const RUN=(window.SRUN=(window.SRUN||0)+1);LASTR=null;const stat=(box,on)=>{let e=document.getElementById('sstat');if(on){if(!e){e=document.createElement('div');e.id='sstat';e.className='glass';e.style.opacity='.8';box.prepend(e)}e.textContent=tx('searching')}else if(e)e.remove()};{const _n=document.getElementById('nl');if(_n)_n.innerHTML='<div style="display:flex;justify-content:center;padding:24px"><div class="atw-ring"></div></div>'}const rr=x=>{if(RUN===window.SRUN)renderRows(x,true)};const city=$('#qc').value.trim(),cc=$('#qk').value,nl=$('#nl');if(!city)return;PR.city=city;PR.cc=cc;savePR();
@@ -813,8 +818,8 @@ async function cityDb(q,cc){try{const C=String(cc||'').toUpperCase(),k=encodeURI
   const j=await r.json();return Array.isArray(j)?j:[]}catch(e){return[]}}
 async function nameRows(q,cc){try{const j=await(await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=25&q=${enc('mosque '+q)}&countrycodes=${String(cc||'').toLowerCase()}&accept-language=${LG()}`)).json();
   return(Array.isArray(j)?j:[]).map(x=>nomRow(x,cc)).filter(Boolean)}catch(e){return[]}}
-async function liveOvp(p,ccP){const cc=p.cc||(await ccP)||PR.cc||'';const key='ms3_'+(p.rel||(p.lat.toFixed(2)+'_'+p.lng.toFixed(2)));
-  try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&Date.now()-c.t<864e5&&c.rows&&c.rows.length)return c.rows}catch(e){}
+async function liveOvp(p,ccP){const cc=p.cc||(await ccP)||PR.cc||'';const key='ms4_'+(p.rel||(p.lat.toFixed(2)+'_'+p.lng.toFixed(2)));
+  try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&Date.now()-c.t<36e5&&c.rows&&c.rows.length)return c.rows}catch(e){}
   const rows=[];const add=a=>{(a||[]).forEach(x=>{if(!rows.some(r=>r.osm_id===x.osm_id||(km(r.lat,r.lng,x.lat,x.lng)<.06&&sameName(r.name,x.name))))rows.push(x)})};
   const conv=d=>(d&&d.elements||[]).map(e=>osmRow(e,cc)).filter(Boolean);
   if(p.rel)add(conv(await ovp(`[out:json][timeout:40];area(id:${3600000000+p.rel})->.a;(${OVF('(area.a)')});out center tags 600;`,25000)));          // toute la ville (limites administratives)
