@@ -18,7 +18,7 @@ async function geoAny(q,cc){try{const r=await fetch('https://nominatim.openstree
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=151,H=(185+B*47)%360;
+(function(){var B=152,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 var c=[hx(H,75,12),hx(H,65,22),hx(H,70,36),hx(H,58,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -59,7 +59,7 @@ a{color:#fae3a5}
 <script>
 const sb=supabase.createClient('https://obnesncbmmfthxmkulof.supabase.co','sb_publishable_urKZCjcq3EpnhS9Ou074ew_69KYE-b9');
 const $=s=>document.querySelector(s),app=$('#app'),sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const CA=[["MA", "Maroc", "🇲🇦"], ["DZ", "Algérie", "🇩🇿"], ["TN", "Tunisie", "🇹🇳"], ["LY", "Libye", "🇱🇾"], ["MR", "Mauritanie", "🇲🇷"], ["SD", "Soudan", "🇸🇩"], ["EG", "Égypte", "🇪🇬"], ["GM", "Gambie", "🇬🇲"], ["ML", "Mali", "🇲🇱"], ["NE", "Niger", "🇳🇪"], ["SN", "Sénégal", "🇸🇳"], ["KM", "Comores", "🇰🇲"], ["DJ", "Djibouti", "🇩🇯"], ["SO", "Somalie", "🇸🇴"]];
+const CA=[["DZ", "Algérie", "🇩🇿"], ["KM", "Comores", "🇰🇲"], ["DJ", "Djibouti", "🇩🇯"], ["EG", "Égypte", "🇪🇬"], ["GM", "Gambie", "🇬🇲"], ["LY", "Libye", "🇱🇾"], ["ML", "Mali", "🇲🇱"], ["MA", "Maroc", "🇲🇦"], ["MR", "Mauritanie", "🇲🇷"], ["NE", "Niger", "🇳🇪"], ["SN", "Sénégal", "🇸🇳"], ["SO", "Somalie", "🇸🇴"], ["SD", "Soudan", "🇸🇩"], ["TN", "Tunisie", "🇹🇳"]];
 // pays : [nom, [sud, ouest, nord, est], découpage en n×n zones pour ne pas surcharger le service]
 const C={FR:['France',[41.2,-5.3,51.2,9.7],3],PT:['Portugal',[36.8,-9.6,42.2,-6.1],2],DE:['Allemagne',[47.2,5.8,55.1,15.1],3],IT:['Italie',[35.4,6.6,47.1,18.6],3],ES:['Espagne',[35.9,-9.4,43.9,4.4],3],BE:['Belgique',[49.4,2.5,51.6,6.5],1],NL:['Pays-Bas',[50.7,3.3,53.6,7.3],2],GB:['Royaume-Uni',[49.8,-8.7,60.9,1.8],3],CH:['Suisse',[45.8,5.9,47.9,10.6],1],AT:['Autriche',[46.3,9.5,49.1,17.2],1],TR:['Turquie',[35.8,25.6,42.2,44.9],3],MA:['Maroc',[27.6,-13.3,35.95,-0.9],2],DZ:['Algérie',[18.9,-8.7,37.2,12.0],3],TN:['Tunisie',[30.2,7.5,37.6,11.7],1],CA:['Canada',[41.6,-141,70,-52.6],4],SN:['Sénégal',[12.3,-17.6,16.7,-11.3],1]};
 const MIRRORS=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
