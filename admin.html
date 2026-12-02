@@ -18,7 +18,7 @@ async function geoAny(q,cc){try{const r=await fetch('https://nominatim.openstree
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=178,H=(185+B*47)%360;
+(function(){var B=179,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 var c=[hx(H,75,12),hx(H,65,22),hx(H,70,36),hx(H,58,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -334,7 +334,58 @@ init();
   };
 })();
 </script>
-<hr><h2>Villes</h2><p style="color:#bbb">Importe toutes les villes et villages d’un pays depuis OpenStreetMap. Les capitales déjà présentes restent marquées. Les villes déjà présentes ne sont pas dupliquées.</p><select id="vipays" style="width:100%;padding:10px;border-radius:12px;font:inherit"></select><button id="vibtn">Importer les villes de ce pays</button><pre id="vilog" style="white-space:pre-wrap;font-size:.85rem"></pre><script>(function(){const sel=document.getElementById('vipays');sel.innerHTML=CA.map(x=>'<option value="'+x[0]+'">'+x[2]+' '+x[1]+'</option>').join('');const log=t=>{const p=document.getElementById('vilog');p.textContent+=t+'\n';p.scrollTop=p.scrollHeight};document.getElementById('vibtn').onclick=async()=>{const cc=sel.value;const btn=document.getElementById('vibtn');btn.disabled=true;log('Recherche des villes de '+cc+' sur OpenStreetMap…');const q='[out:json][timeout:180];area["ISO3166-1"="'+cc+'"][admin_level=2]->.a;node["place"~"^(city|town|village)$"]["name"](area.a);out tags;';let els=null;for(const u of ['/api/overpass','https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter']){try{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)});if(!r.ok)continue;const j=await r.json();if(j.elements){els=j.elements;break}}catch(e){}}if(!els){log('Erreur : aucun serveur OpenStreetMap n’a répondu. Réessaie dans quelques minutes.');btn.disabled=false;return}const names=[...new Set(els.map(e=>((e.tags['name:fr']||e.tags.name||'')+'').trim()).filter(Boolean))].sort((x,y)=>x.localeCompare(y,'fr'));log(names.length+' ville(s) trouvée(s). Enregistrement…');let ok=0;for(let i=0;i<names.length;i+=500){const batch=names.slice(i,i+500).map(n=>({country_code:cc,name:n,is_capital:false}));const r=await sb.from('villes').upsert(batch,{onConflict:'country_code,name',ignoreDuplicates:true});if(r.error){log('Erreur : '+r.error.message);btn.disabled=false;return}ok+=batch.length}log('Terminé : '+ok+' ville(s) traitées pour '+cc+'. La liste est triée par ordre alphabétique.');btn.disabled=false};})();</script><hr><h2>Maintenance</h2><p style="color:#bbb">Actions à utiliser avec précaution.</p><button id="purgeBtn" class="alt" style="border-color:#ff8a8a;color:#ff8a8a">Vider la liste de l’annuaire (pour réimporter)</button><script>document.getElementById('purgeBtn').onclick=async()=>{if(!confirm('Supprimer TOUTES les mosquées importées de l’annuaire ? Les mosquées inscrites ne sont pas touchées.'))return;const r=await sb.from('mosque_directory').delete({count:'exact'}).not('osm_id','is',null);alert(r.error?('Erreur : '+r.error.message):((r.count??'Toutes les')+' mosquée(s) supprimée(s) de l’annuaire.'))};</script>
+<hr><h2>Villes</h2><p style="color:#bbb">Importe toutes les villes et villages d’un pays depuis OpenStreetMap. Les capitales déjà présentes restent marquées. Les villes déjà présentes ne sont pas dupliquées.</p><select id="vipays" style="width:100%;padding:10px;border-radius:12px;font:inherit"></select><button id="vibtn">Importer les villes de ce pays</button><pre id="vilog" style="white-space:pre-wrap;font-size:.85rem"></pre><script>(function(){const sel=document.getElementById('vipays');sel.innerHTML=CA.map(x=>'<option value="'+x[0]+'">'+x[2]+' '+x[1]+'</option>').join('');const log=t=>{const p=document.getElementById('vilog');p.textContent+=t+'\n';p.scrollTop=p.scrollHeight};document.getElementById('vibtn').onclick=async()=>{const cc=sel.value;const btn=document.getElementById('vibtn');btn.disabled=true;log('Recherche des villes de '+cc+' sur OpenStreetMap…');const q='[out:json][timeout:180];area["ISO3166-1"="'+cc+'"][admin_level=2]->.a;node["place"~"^(city|town|village)$"]["name"](area.a);out tags;';let els=null;for(const u of ['/api/overpass','https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter']){try{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)});if(!r.ok)continue;const j=await r.json();if(j.elements){els=j.elements;break}}catch(e){}}if(!els){log('Erreur : aucun serveur OpenStreetMap n’a répondu. Réessaie dans quelques minutes.');btn.disabled=false;return}const names=[...new Set(els.map(e=>((e.tags['name:fr']||e.tags.name||'')+'').trim()).filter(Boolean))].sort((x,y)=>x.localeCompare(y,'fr'));log(names.length+' ville(s) trouvée(s). Enregistrement…');let ok=0;for(let i=0;i<names.length;i+=500){const batch=names.slice(i,i+500).map(n=>({country_code:cc,name:n,is_capital:false}));const r=await sb.from('villes').upsert(batch,{onConflict:'country_code,name',ignoreDuplicates:true});if(r.error){log('Erreur : '+r.error.message);btn.disabled=false;return}ok+=batch.length}log('Terminé : '+ok+' ville(s) traitées pour '+cc+'. La liste est triée par ordre alphabétique.');btn.disabled=false};})();</script><hr><h2>Base de données</h2>
+<p style="color:#bbb">Accès sécurisé : seules les tables ci-dessous sont visibles, et la base n’accepte les modifications que de l’administrateur connecté.</p>
+<select id="dbt" style="width:100%;padding:10px;border-radius:12px;font:inherit"></select>
+<input id="dbq" placeholder="Rechercher (nom ou ville)" style="width:100%;padding:10px;border-radius:12px;font:inherit;margin-top:8px">
+<button id="dbgo" style="margin-top:8px">Afficher</button>
+<div id="dbout" style="margin-top:10px"></div>
+<script>(function(){
+  const T={
+    mosques:{pk:'id',fields:['id','name','address','city','country','lat','lng','show_on_map','phone','website'],ro:['id'],search:['name','city']},
+    mosque_directory:{pk:'osm_id',fields:['osm_id','name','address','city','country','lat','lng','phone','website','verified','source'],ro:['osm_id'],search:['name','city']},
+    villes:{pk:'id',fields:['id','country_code','name','is_capital'],ro:['id'],search:['name']},
+    propositions:{pk:'id',fields:['id','name','city','country','osm_id','lat','lng','status'],ro:['id'],search:['name','city']}
+  };
+  const sel=document.getElementById('dbt'),q=document.getElementById('dbq'),out=document.getElementById('dbout');
+  sel.innerHTML=Object.keys(T).map(k=>'<option value="'+k+'">'+k+'</option>').join('');
+  const att=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/"/g,'&quot;');
+  function card(t,c,row){
+    const cols=Object.keys(row).filter(k=>c.fields.includes(k));
+    const pk=String(row[c.pk]);
+    const fields=cols.map(col=>{const ro=c.ro.includes(col);
+      return '<label style="display:block;margin:6px 0;font-size:.85rem">'+esc(col)+
+        '<input data-col="'+col+'" data-orig="'+att(JSON.stringify(row[col]))+'" value="'+att(row[col])+'"'+(ro?' disabled':'')+
+        ' style="width:100%;padding:8px;border-radius:10px;font:inherit;margin-top:3px"></label>'}).join('');
+    return '<div class="card" data-pk="'+att(pk)+'">'+fields+
+      '<div style="margin-top:8px"><button type="button" data-save>Enregistrer</button> <button type="button" class="alt" data-del style="border-color:#ff8a8a;color:#ff8a8a">Supprimer</button></div></div>'}
+  function parse(input){const orig=JSON.parse(input.dataset.orig);const v=input.value;
+    if(typeof orig==='boolean')return v==='true';
+    if(typeof orig==='number')return v===''?null:Number(v);
+    return v===''?null:v}
+  async function save(t,c,card){const pk=card.dataset.pk;const obj={};
+    card.querySelectorAll('input[data-col]:not([disabled])').forEach(i=>{obj[i.dataset.col]=parse(i)});
+    const r=await sb.from(t).update(obj).eq(c.pk,pk);
+    alert(r.error?('Erreur : '+r.error.message):'Ligne enregistrée.');if(!r.error)load()}
+  async function del(t,c,card){const pk=card.dataset.pk;
+    if(!confirm('Supprimer cette ligne ? Cette action est définitive.'))return;
+    const r=await sb.from(t).delete().eq(c.pk,pk);
+    alert(r.error?('Erreur : '+r.error.message):'Ligne supprimée.');if(!r.error)load()}
+  async function load(){const t=sel.value,c=T[t];out.innerHTML='Chargement…';
+    let qb=sb.from(t).select('*').limit(100);
+    const term=q.value.trim();if(term)qb=qb.or(c.search.map(x=>x+'.ilike.%'+term+'%').join(','));
+    const r=await qb;
+    if(r.error){out.innerHTML='<div class="card">Erreur : '+esc(r.error.message)+'</div>';return}
+    const rows=r.data||[];
+    out.innerHTML=rows.length?('<p style="color:#bbb">'+rows.length+' ligne(s) affichée(s), 100 maximum.</p>'+rows.map(row=>card(t,c,row)).join('')):'<div class="card">Aucune ligne.</div>';
+    out.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>save(t,c,b.closest('.card')));
+    out.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>del(t,c,b.closest('.card')));
+  }
+  document.getElementById('dbgo').onclick=load;
+  q.addEventListener('keydown',e=>{if(e.key==='Enter')load()});
+  sel.addEventListener('change',()=>{out.innerHTML=''});
+})();</script>
+<hr><h2>Maintenance</h2><p style="color:#bbb">Actions à utiliser avec précaution.</p><button id="purgeBtn" class="alt" style="border-color:#ff8a8a;color:#ff8a8a">Vider la liste de l’annuaire (pour réimporter)</button><script>document.getElementById('purgeBtn').onclick=async()=>{if(!confirm('Supprimer TOUTES les mosquées importées de l’annuaire ? Les mosquées inscrites ne sont pas touchées.'))return;const r=await sb.from('mosque_directory').delete({count:'exact'}).not('osm_id','is',null);alert(r.error?('Erreur : '+r.error.message):((r.count??'Toutes les')+' mosquée(s) supprimée(s) de l’annuaire.'))};</script>
 </div>
 <style>
 .ad-nav{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;gap:8px;padding:10px 0;margin:6px 0 12px;background:#1b1338f0}
