@@ -17,7 +17,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=161,H=(185+B*47)%360;
+(function(){var B=183,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 var c=[hx(H,75,12),hx(H,65,22),hx(H,70,36),hx(H,58,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -185,7 +185,7 @@ async function nearRowsA(p){let reg=[],dir=[];
 function searchScreen(){RE=searchScreen;
   app.innerHTML=LB()+`<p><a href="#" id="back">${ta('back')}</a></p><h1>${ta('searchM')}</h1>
   <div class="card"><label>${ta('country').replace(' *','')}</label>
-  <select id="sk">${CTRYA.map(c=>`<option value="${c}" ${c==='MA'?'selected':''}>${esc(cnameA(c))}</option>`).join('')}</select><label>${ta('city')}</label><input id="sc">
+  <select id="sk"><option value="" selected disabled>Veuillez choisir votre pays</option>${CTRYA.map(c=>`<option value="${c}" ${c==='__aucun__'?'selected':''}>${esc(cnameA(c))}</option>`).join('')}</select><label>${ta('city')}</label><input id="sc">
   <button id="sgo">${ta('goSearch')}</button><button class="alt" onclick="document.getElementById('sc').value='';document.getElementById('sres').innerHTML=''">Effacer</button></div><div id="sres"></div>
   <div class="card">${ta('notFound')}<br><button id="manual" class="alt">${ta('createManual')}</button></div>`;
   $('#back').onclick=e=>{e.preventDefault();list()};
@@ -195,7 +195,7 @@ async function ovpG(q){const mirrors=['/api/overpass','https://maps.mail.ru/osm/
   for(const u of mirrors){try{const r=await Promise.race([fetch(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)}),new Promise((_,rj)=>setTimeout(()=>rj(new Error('délai')),25000))]);if(!r.ok)continue;const j=await r.json();if(j&&j.elements)return j.elements}catch(e){}}
   return[]}
 function kmG(a,b,c,d){const R=6371,t=x=>x*Math.PI/180,dl=t(c-a),dn=t(d-b);const h=Math.sin(dl/2)**2+Math.cos(t(a))*Math.cos(t(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
-async function doSearch(){const city=v('sc'),cc=v('sk');if(!city)return;location.href='index.html?q='+encodeURIComponent(city)+'&c='+encodeURIComponent(cc)+'&pro=1#proche'}
+async function doSearch(){if(!(($('#sk')||{}).value)){const _o=$('#sres');if(_o)_o.innerHTML='<div class="card">Veuillez choisir votre pays.</div>';return}const city=v('sc'),cc=v('sk');if(!city)return;location.href='index.html?q='+encodeURIComponent(city)+'&c='+encodeURIComponent(cc)+'&pro=1#proche'}
 async function showBgManager(mid){
   const box=document.getElementById('bgmgr');if(!box)return;
   const P={navy:'Bleu nuit',dusk:'Crépuscule',emerald:'Émeraude',sand:'Sable',night:'Nuit étoilée'};
