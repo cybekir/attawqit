@@ -18,7 +18,7 @@ async function geoAny(q,cc){try{const r=await fetch('https://nominatim.openstree
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=160,H=(185+B*47)%360;
+(function(){var B=166,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 var c=[hx(H,75,12),hx(H,65,22),hx(H,70,36),hx(H,58,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -150,6 +150,17 @@ async function showCount(){const box=document.getElementById('cntbox');if(!box)r
     const mc=await cnt(sb.from('mosques').select('id',{count:'exact',head:true}).eq('country',name).ilike('city','%'+city+'%'));
     txt+='<br><b>Pour la ville « '+esc(city)+' »</b> : '+(Number(dc)+Number(mc))+' mosquée(s).'}
   box.innerHTML=txt}
+async function loadUnv(){const el=document.getElementById('unv');if(!el)return;el.innerHTML='Chargement…';
+  const r=await sb.from('propositions').select('id,name,city,country,osm_id,lat,lng,created_at').eq('status','en_attente').order('created_at');
+  if(r.error){el.innerHTML='<div class="card">Erreur : '+esc(r.error.message)+'</div>';return}
+  const rows=r.data||[];
+  el.innerHTML=rows.length?rows.map(p=>'<div class="card"><b>'+esc(p.name||'')+'</b><br>'+esc([p.city,p.country].filter(Boolean).join(' · '))+'<div style="margin-top:8px"><button data-va="'+p.id+'">Valider</button> <button class="alt" data-del="'+p.id+'">Effacer</button></div></div>').join(''):'<div class="card">Aucune proposition en attente.</div>';
+  el.querySelectorAll('[data-va]').forEach(b=>b.onclick=async()=>{const p=rows.find(x=>String(x.id)===b.dataset.va);
+    if(p.osm_id){await sb.from('mosque_directory').upsert({osm_id:p.osm_id,name:p.name,city:p.city,country:p.country,lat:p.lat,lng:p.lng,verified:true,source:'proposition'},{onConflict:'osm_id'})}
+    await sb.from('propositions').update({status:'validee'}).eq('id',p.id);loadUnv()});
+  el.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!confirm('Effacer cette proposition ?'))return;await sb.from('propositions').delete().eq('id',b.dataset.del);loadUnv()});
+}
+async function loadSug(){const el=document.getElementById('sug');if(el)el.innerHTML='<div class="card">Les suggestions des utilisateurs sont supprimées : les utilisateurs choisissent uniquement une mosquée.</div>'}
 init();
 </script><div id="adminOnly" style="display:none"><hr><h2>Liens</h2><div style="display:grid;gap:8px;margin:10px 0"><a class="alt" href="https://attawqit.pages.dev/gestion.html" target="_blank" rel="noopener" style="display:block;padding:10px;border-radius:12px;text-decoration:none">🛠️ Lien de gestion (responsables)</a><a class="alt" href="https://attawqit.pages.dev/admin.html" target="_blank" rel="noopener" style="display:block;padding:10px;border-radius:12px;text-decoration:none">🔐 Lien d’administration (site)</a><a class="alt" href="https://attawqit.pages.dev/diagnostic.html" target="_blank" rel="noopener" style="display:block;padding:10px;border-radius:12px;text-decoration:none">🧪 Lien de test (diagnostic)</a><a class="alt" href="https://attawqit.pages.dev/" target="_blank" rel="noopener" style="display:block;padding:10px;border-radius:12px;text-decoration:none">📱 Lien smartphone (application)</a><a class="alt" href="https://attawqit.pages.dev/#tv" target="_blank" rel="noopener" style="display:block;padding:10px;border-radius:12px;text-decoration:none">📺 Lien écran télé (général)</a><span style="display:block;padding:10px;font-size:.85rem;opacity:.8">Pour une télé précise, utilise le lien avec l’identifiant de la mosquée : attawqit.pages.dev/?id=IDENTIFIANT#tv (génère-le ci-dessous).</span><span style="display:block;padding:10px;opacity:.6">⌚ Lien smartwatch : bientôt disponible</span></div><p style="color:#bbb;font-size:.9rem"><b>Liens par mosquée</b> : saisis l’identifiant à 6 chiffres puis clique sur « Générer les liens » pour obtenir le lien smartphone et le lien écran télé de cette mosquée.</p><label>Identifiant de la mosquée (6 chiffres)</label><input id="lkid" inputmode="numeric" placeholder="ex. 482913"><button id="lkgo">Générer les liens</button><div id="lkout" style="margin-top:8px"></div><hr><h2>Importer un CSV dans l’annuaire</h2><p style="color:#bbb">Fichier CSV du script Python (14 colonnes). Les mosquées sont ajoutées à l’annuaire, non vérifiées.</p><input type="file" id="csvdir" accept=".csv,.txt" style="display:block;margin:8px 0"><button id="csvgo">Importer le CSV</button><pre id="csvlog" style="white-space:pre-wrap;font-size:.85rem"></pre>
 <script>
@@ -235,7 +246,7 @@ init();
   };
 })();
 </script>
-<hr><h2>Chercher une ville (même recherche que les utilisateurs)</h2><p style="color:#bbb">Ouvre la recherche publique pour une ville, comme le ferait un utilisateur.</p><input id="vq" placeholder="Ville"><button id="vgo">Lancer la recherche</button><script>document.getElementById("vgo").onclick=()=>{const c=document.getElementById("vq").value.trim();if(c)location.href="index.html?q="+encodeURIComponent(c)+"&c=FR&pro=1"};</script><hr><h2>Corriger une mosquée</h2><p style="color:#bbb">Recherche une mosquée inscrite et ouvre sa fiche comme si tu étais son gestionnaire.</p><input id="msq" placeholder="Nom ou ville"><button id="msqgo">Rechercher</button><div id="msqres" style="margin-top:10px"></div>
+<hr><h2>Chercher une ville (même recherche que les utilisateurs)</h2><p style="color:#bbb">Ouvre la recherche publique pour une ville, comme le ferait un utilisateur.</p><input id="vq" placeholder="Ville"><button id="vgo">Lancer la recherche</button><button type="button" class="alt" onclick="document.getElementById('vq').value=''">Effacer</button><script>document.getElementById("vgo").onclick=()=>{const c=document.getElementById("vq").value.trim();if(c)location.href="index.html?q="+encodeURIComponent(c)+"&c=FR&pro=1"};</script><hr><h2>Corriger une mosquée</h2><p style="color:#bbb">Recherche une mosquée inscrite et ouvre sa fiche comme si tu étais son gestionnaire.</p><input id="msq" placeholder="Nom ou ville"><button id="msqgo">Rechercher</button><button type="button" class="alt" onclick="document.getElementById('msq').value='';document.getElementById('msqres').innerHTML=''">Effacer</button><div id="msqres" style="margin-top:10px"></div>
 <script>
 (function(){
   const $=id=>document.getElementById(id);
@@ -301,29 +312,37 @@ init();
   const nk=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
   const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
   const st=document.createElement('style');
-  st.textContent='.vch{display:flex;flex-wrap:wrap;gap:6px;max-height:200px;overflow-y:auto;margin:8px 0 6px;padding:8px;border-radius:14px;background:color-mix(in srgb,var(--bg,#1b1338) 60%,transparent);border:1px solid color-mix(in srgb,var(--ink,#fff) 18%,transparent)}'
-   +'.vch:empty{display:none}'
-   +'.vch .vc2{cursor:pointer;padding:7px 12px;border-radius:999px;font-size:.88rem;line-height:1.2;color:var(--ink,#fff);background:color-mix(in srgb,var(--ink,#fff) 10%,transparent);border:1px solid color-mix(in srgb,var(--ink,#fff) 22%,transparent);white-space:nowrap}'
-   +'.vch .vc2:hover{background:color-mix(in srgb,var(--c2,#c9a24d) 40%,transparent)}'
-   +'.vch .vc2.cap{background:var(--c2,#c9a24d);color:var(--bg,#1b1338);font-weight:700;border-color:transparent}'
-   +'.vch .vm{font-size:.85rem;opacity:.7;padding:6px}';
+  st.textContent='.vdrop{position:fixed;z-index:99998;max-height:320px;overflow-y:auto;background:color-mix(in srgb,var(--bg,#1b1338) 96%,transparent);border:1px solid color-mix(in srgb,var(--ink,#fff) 22%,transparent);border-radius:16px;box-shadow:0 16px 40px #000a;padding:6px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none}'
+   +'.vdrop .vi{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:var(--ink,#fff);cursor:pointer;font-size:.98rem}'
+   +'.vdrop .vi:hover,.vdrop .vi.on{background:color-mix(in srgb,var(--c2,#c9a24d) 35%,transparent)}'
+   +'.vdrop .vc{font-size:.7rem;font-weight:700;color:var(--bg,#1b1338);background:var(--c2,#c9a24d);border-radius:999px;padding:3px 9px;white-space:nowrap}'
+   +'.vdrop .vm{font-size:.85rem;opacity:.7;padding:10px 12px}';
   document.head.appendChild(st);
-  const box=document.createElement('div');box.className='vch';box.id='vch';
-  let cur=null,list=[];
+  const box=document.createElement('div');box.className='vdrop';box.id='vdrop';document.body.appendChild(box);
+  let cur=null,list=[],pick=0;
   async function load(cc){if(!cc)return[];if(cache[cc])return cache[cc];
     try{let all=[],off=0;while(true){const r=await fetch(URL_V+encodeURIComponent(cc)+'&offset='+off,{headers:{apikey:KEY}});const j=await r.json();if(!Array.isArray(j))break;all=all.concat(j);if(j.length<1000)break;off+=1000}cache[cc]=all}catch(e){cache[cc]=[]}
     return cache[cc]}
-  function attach(inp){if(box.previousElementSibling!==inp)inp.insertAdjacentElement('afterend',box)}
-  function draw(){if(!cur)return;const q=nk(cur.value);const items=list.filter(v=>!q||nk(v.name).includes(q));
+  function place(inp){const r=inp.getBoundingClientRect();box.style.left=r.left+'px';box.style.top=(r.bottom+6)+'px';box.style.width=r.width+'px'}
+  function draw(){const q=nk(cur?cur.value:'');const items=list.filter(v=>!q||nk(v.name).includes(q));
     if(!items.length){box.innerHTML='<div class="vm">Aucune ville trouvée : tu peux garder ce que tu as tapé.</div>';return}
-    box.innerHTML=items.map(v=>'<span class="vc2'+(v.is_capital?' cap':'')+'" data-n="'+esc(v.name)+'">'+esc(v.name)+(v.is_capital?' (capitale)':'')+'</span>').join('');
-    box.querySelectorAll('.vc2').forEach(el=>{el.onmousedown=e=>{e.preventDefault();cur.value=el.dataset.n;draw()}})}
-  async function openFor(inp){cur=inp;attach(inp);const sEl=document.getElementById(PAIR[inp.id]);list=await load(sEl?sEl.value:'');draw()}
+    if(pick>=items.length)pick=items.length-1;
+    box.innerHTML=items.map((v,i)=>'<div class="vi'+(i===pick?' on':'')+'" data-n="'+esc(v.name)+'"><span>'+esc(v.name)+'</span>'+(v.is_capital?'<span class="vc">capitale</span>':'')+'</div>').join('');
+    box.querySelectorAll('.vi').forEach(el=>el.addEventListener('mousedown',e=>{e.preventDefault();cur.value=el.dataset.n;hide()}))}
+  function show(inp){cur=inp;place(inp);box.style.display='block';draw()}
+  function hide(){box.style.display='none'}
+  async function openFor(inp){const sEl=document.getElementById(PAIR[inp.id]);list=await load(sEl?sEl.value:'');pick=0;show(inp)}
   document.addEventListener('focusin',e=>{if(PAIR[e.target.id])openFor(e.target)});
-  document.addEventListener('input',e=>{if(cur&&e.target===cur)draw()});
-  document.addEventListener('change',e=>{for(const c in PAIR){if(PAIR[c]===e.target.id){const inp=document.getElementById(c);if(inp)openFor(inp)}}});
-  document.addEventListener('click',e=>{if(PAIR[e.target.id])openFor(e.target)},true);
-  setInterval(()=>{for(const c in PAIR){const inp=document.getElementById(c);if(inp&&(cur!==inp||!box.isConnected))openFor(inp)}},1200);
+  document.addEventListener('click',e=>{if(PAIR[e.target.id]&&!(cur&&cur===e.target&&box.style.display==='block'))openFor(e.target)});
+  document.addEventListener('input',e=>{if(cur&&e.target===cur){pick=0;draw();box.style.display='block'}});
+  document.addEventListener('keydown',e=>{if(!cur||box.style.display!=='block')return;const n=box.querySelectorAll('.vi').length;
+    if(e.key==='ArrowDown'){pick=Math.min(pick+1,n-1);draw();e.preventDefault()}
+    else if(e.key==='ArrowUp'){pick=Math.max(pick-1,0);draw();e.preventDefault()}
+    else if(e.key==='Enter'&&n){const el=box.querySelectorAll('.vi')[pick];if(el){cur.value=el.dataset.n;hide();e.preventDefault()}}
+    else if(e.key==='Escape')hide()});
+  document.addEventListener('mousedown',e=>{if(cur&&e.target!==cur&&!box.contains(e.target))hide()});
+  document.addEventListener('change',e=>{for(const c in PAIR){if(PAIR[c]===e.target.id){const inp=document.getElementById(c);if(inp&&document.activeElement===inp)openFor(inp)}}});
+  window.addEventListener('scroll',()=>{if(cur&&box.style.display==='block')place(cur)},true);
 })();
 </script>
 </body></html>

@@ -20,7 +20,7 @@ const LIM_KM=new URLSearchParams(location.search).get("pro")==="1"?Infinity:3;
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=165,H=(185+B*47)%360;
+(function(){var B=166,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 function ap(h,sa){sa=sa==null?75:sa;var c=[hx(h,sa,12),hx(h,sa*.87,22),hx(h,sa*.93,36),hx(h,sa*.77,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -595,7 +595,7 @@ function nearHTML(){const cc=(CTRY.includes(PR.cc)?PR.cc:'MA');
   <p><select id="qk">${CTRY.map(c=>`<option value="${c}" ${c===cc?'selected':''}>${flagOf(c)} ${esc(cname(c))}</option>`).join('')}</select></p>
   <p><input id="qc" placeholder="${esc(tx('cityPh'))}" value="${esc(PR.city||'')}" style="${inpStyle}" onkeydown="if(event.key==='Enter')searchCity()"></p>
   <button class="opt on" onclick="searchCity()">${tx('goSearch')}</button><button class="opt" onclick="clearSearch()">Effacer</button><button class="opt" onclick="findNear()">${tx('orGps')}</button></div><div id="nl"></div>
-  <div class="glass"><button class="opt" onclick="toggleSg()">${tx('sgBtn')}</button>
+  <div class="glass" style="display:none">
   <div id="sg" style="display:none"><p><input id="sgn" placeholder="${esc(tx('sgName'))}" maxlength="200" style="${inpStyle}"></p>
   <p><input id="sga" placeholder="${esc(tx('sgAddr'))}" maxlength="300" style="${inpStyle}"></p>
   <p><input id="sgc" placeholder="${esc(tx('sgCity'))}" maxlength="120" style="${inpStyle}"></p>
@@ -627,11 +627,27 @@ async function nearRows(p,cc){
 let SHOWN=10,LASTR=null;
 function moreRows(){SHOWN+=15;if(LASTR)renderRows(LASTR[0],LASTR[1],LASTR[2],true)}
 function rr2(rows){renderRows(rows,null,'#nl',true)}
-function renderRows(rows,city,tgt,keep){const nl=$(tgt||'#nl');NEARROWS=rows;if(!keep)SHOWN=10;LASTR=[rows,city,tgt];
+
+const PROP=new URLSearchParams(location.search).get('pro')==='1';
+function addPropBar(tgt){if(!PROP)return;const t=document.querySelector(tgt||'#nl');if(!t||t.querySelector('#propbar'))return;
+  const d=document.createElement('div');d.id='propbar';d.className='glass';
+  d.innerHTML='<button id="propgo" class="big">Proposer les mosquées cochées (5 max)</button><div id="propmsg" style="margin-top:8px;font-size:.92rem"></div>';
+  t.appendChild(d);d.querySelector('#propgo').onclick=proposeChecked}
+async function proposeChecked(){const msg=m=>{const e=document.getElementById('propmsg');if(e)e.textContent=m};
+  const raw=localStorage.getItem('sb-obnesncbmmfthxmkulof-auth-token');if(!raw){msg('Connecte-toi d’abord dans l’espace gestionnaire.');return}
+  let tok,uid;try{tok=JSON.parse(raw).access_token;uid=JSON.parse(atob(tok.split('.')[1])).sub}catch(e){msg('Session introuvable : reconnecte-toi.');return}
+  const picked=[...document.querySelectorAll('.pcb:checked')].map(c=>(window.CURROWS||[])[+c.dataset.i]).filter(Boolean);
+  if(!picked.length){msg('Coche au moins une mosquée.');return}
+  if(picked.length>5){msg('Maximum 5 mosquées à la fois.');return}
+  const body=picked.map(m=>({user_id:uid,osm_id:m.osm_id||null,name:m.name,city:m.city||null,country:m.country||null,lat:m.lat,lng:m.lng,status:'en_attente'}));
+  try{const r=await fetch(SB+'/propositions',{method:'POST',headers:{apikey:KEYSB,Authorization:'Bearer '+tok,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(body)});
+    if(!r.ok){const t=await r.text();msg(t.includes('Limite')?'Tu as déjà 5 mosquées en attente de validation.':'Envoi impossible : '+t.slice(0,120));return}
+    msg('Envoyé : '+picked.length+' mosquée(s) proposée(s) à l’administrateur.')}catch(e){msg('Envoi impossible, réessaie.')}}
+function renderRows(rows,city,tgt,keep){window.CURROWS=rows;setTimeout(()=>addPropBar(tgt),0);const nl=$(tgt||'#nl');NEARROWS=rows;if(!keep)SHOWN=10;LASTR=[rows,city,tgt];
   const cb=city?`<div class="glass"><button class="opt" onclick="useCityPos()">${tx('useCity')}</button></div>`:'';
   if(!rows.length){nl.innerHTML=cb+`<div class="glass">${tx('none')}</div>`;return}
   const hdr=`<div class="glass"><b>${rows.length} mosquée(s) trouvée(s)</b></div>`;
-  nl.innerHTML=cb+hdr+rows.slice(0,SHOWN).map((m,i)=>`<div class="glass"><b>${esc(m.name)}</b><p>${esc([m.address,m.city].filter(Boolean).join(', '))}</p>${m.phone?`<p>📞 <a href="tel:${esc(String(m.phone).replace(/\s/g,''))}" style="color:inherit">${esc(m.phone)}</a></p>`:''}<p>${m.d<10?m.d.toFixed(1):Math.round(m.d)} km</p>
+  nl.innerHTML=cb+hdr+rows.slice(0,SHOWN).map((m,i)=>`<div class="glass">${PROP?`<label style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><input type="checkbox" class="pcb" data-i="${i}" style="width:auto">Je gère cette mosquée</label>`:''}<b>${esc(m.name)}</b><p>${esc([m.address,m.city].filter(Boolean).join(', '))}</p>${m.phone?`<p>📞 <a href="tel:${esc(String(m.phone).replace(/\s/g,''))}" style="color:inherit">${esc(m.phone)}</a></p>`:''}<p>${m.d<10?m.d.toFixed(1):Math.round(m.d)} km</p>
     ${m.reg?'':`<p style="font-size:.85rem;opacity:.75">${tx('notOpen')}</p>`}
     <button class="opt on" ${m.reg?`data-s="${esc(m.slug)}"`:`data-d="${i}"`}>${tx('saveMosque')}</button>
     <a class="opt" style="text-decoration:none;display:inline-block" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${+m.lat},${+m.lng}">${tx('route')}</a>
@@ -841,7 +857,7 @@ async function liveNom(p,ccP){const cc=p.cc||(await ccP)||PR.cc||'';const rows=[
     else{add(await nomText(p,cc,'mosque '+ctry))}
   }catch(e){}
   return rows}
-function injectDir(rows){for(let i=0;i<rows.length;i+=60){try{fetch(`${SB}/rpc/add_directory_osm`,{method:'POST',headers:{apikey:KEYSB,'Content-Type':'application/json'},
+function injectDir(rows){return;for(let i=0;i<rows.length;i+=60){try{fetch(`${SB}/rpc/add_directory_osm`,{method:'POST',headers:{apikey:KEYSB,'Content-Type':'application/json'},
   body:JSON.stringify({p:rows.slice(i,i+60).map(r=>({osm_id:r.osm_id,name:r.name,address:r.address,city:r.city,postcode:r.postcode,country:r.country,lat:r.lat,lng:r.lng,phone:r.phone,website:r.website}))})}).catch(()=>{})}catch(e){}}}
 let SRCHTOK=0;
 async function smartRows(p,cb){SRCERR=[];const tok=++SRCHTOK,ccP=p.cc?Promise.resolve(p.cc):countryOf(p);let dbr=[],nomr=[],ovr=[],CC=p.cc||null;ccP.then(c=>{CC=c||null});
