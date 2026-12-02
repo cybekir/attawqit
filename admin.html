@@ -18,7 +18,7 @@ async function geoAny(q,cc){try{const r=await fetch('https://nominatim.openstree
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=152,H=(185+B*47)%360;
+(function(){var B=154,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 var c=[hx(H,75,12),hx(H,65,22),hx(H,70,36),hx(H,58,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -291,6 +291,24 @@ init();
     b.addEventListener('click',e=>{e.preventDefault();show(i)});nav.appendChild(b)});
   root.insertBefore(nav,root.firstChild);
   show(0);
+})();
+
+(function(){
+  if(window.__villes)return;window.__villes=1;
+  const URL_V='https://obnesncbmmfthxmkulof.supabase.co/rest/v1/villes?select=name,is_capital&order=name&limit=2000&country_code=eq.';
+  const KEY='sb_publishable_urKZCjcq3EpnhS9Ou074ew_69KYE-b9';
+  const cache={};
+  const dl=document.createElement('datalist');dl.id='villesDL';document.body.appendChild(dl);
+  const PAIR={qc:'qk',wq:'wk',sc:'sk',cq:'ck'};
+  const att=s=>String(s).replace(/"/g,'&quot;');
+  async function load(cc){if(!cc)return[];if(cache[cc])return cache[cc];
+    try{const r=await fetch(URL_V+encodeURIComponent(cc),{headers:{apikey:KEY}});const j=await r.json();cache[cc]=Array.isArray(j)?j:[];}catch(e){cache[cc]=[]}
+    return cache[cc]}
+  async function fill(city){const inp=document.getElementById(city);if(!inp)return;const sel=document.getElementById(PAIR[city]);
+    inp.setAttribute('list','villesDL');const list=await load(sel?sel.value:'');
+    dl.innerHTML=list.map(v=>'<option value="'+att(v.name)+'" label="'+att(v.name+(v.is_capital?' (capitale)':''))+'"></option>').join('')}
+  document.addEventListener('focusin',e=>{if(PAIR[e.target.id])fill(e.target.id)});
+  document.addEventListener('change',e=>{for(const c in PAIR){if(PAIR[c]===e.target.id)fill(c)}});
 })();
 </script>
 </body></html>

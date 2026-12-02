@@ -20,7 +20,7 @@ const LIM_KM=new URLSearchParams(location.search).get("pro")==="1"?Infinity:3;
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=153,H=(185+B*47)%360;
+(function(){var B=154,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 function ap(h,sa){sa=sa==null?75:sa;var c=[hx(h,sa,12),hx(h,sa*.87,22),hx(h,sa*.93,36),hx(h,sa*.77,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -1032,6 +1032,24 @@ setInterval(async()=>{if(SLUG){await loadRemote(SLUG,true);const t=await getTime
 try{applyPal()}catch(e){}
 
 ;(function(){try{const P=new URLSearchParams(location.search);const q=P.get('q');if(!q)return;PR.city=q;PR.cc=(P.get('c')||(CTRY.includes(PR.cc)?PR.cc:'MA'));savePR();location.hash='#proche';const t=setInterval(()=>{if($('#qc')){clearInterval(t);if($('#qk'))$('#qk').value=(new URLSearchParams(location.search).get('c')||'MA');searchCity()}},200);setTimeout(()=>clearInterval(t),8000)}catch(e){}})();
+
+(function(){
+  if(window.__villes)return;window.__villes=1;
+  const URL_V='https://obnesncbmmfthxmkulof.supabase.co/rest/v1/villes?select=name,is_capital&order=name&limit=2000&country_code=eq.';
+  const KEY='sb_publishable_urKZCjcq3EpnhS9Ou074ew_69KYE-b9';
+  const cache={};
+  const dl=document.createElement('datalist');dl.id='villesDL';document.body.appendChild(dl);
+  const PAIR={qc:'qk',wq:'wk',sc:'sk',cq:'ck'};
+  const att=s=>String(s).replace(/"/g,'&quot;');
+  async function load(cc){if(!cc)return[];if(cache[cc])return cache[cc];
+    try{const r=await fetch(URL_V+encodeURIComponent(cc),{headers:{apikey:KEY}});const j=await r.json();cache[cc]=Array.isArray(j)?j:[];}catch(e){cache[cc]=[]}
+    return cache[cc]}
+  async function fill(city){const inp=document.getElementById(city);if(!inp)return;const sel=document.getElementById(PAIR[city]);
+    inp.setAttribute('list','villesDL');const list=await load(sel?sel.value:'');
+    dl.innerHTML=list.map(v=>'<option value="'+att(v.name)+'" label="'+att(v.name+(v.is_capital?' (capitale)':''))+'"></option>').join('')}
+  document.addEventListener('focusin',e=>{if(PAIR[e.target.id])fill(e.target.id)});
+  document.addEventListener('change',e=>{for(const c in PAIR){if(PAIR[c]===e.target.id)fill(c)}});
+})();
 </script>
 </body>
 </html>
