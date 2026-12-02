@@ -18,7 +18,7 @@ async function geoAny(q,cc){try{const r=await fetch('https://nominatim.openstree
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=191,H=(185+B*47)%360;
+(function(){var B=193,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 var c=[hx(H,75,12),hx(H,65,22),hx(H,70,36),hx(H,58,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -160,7 +160,7 @@ async function runCity(){window._ctl=new AbortController();if(!(($('#cq').value|
     let bb=null;
     try{jl('1. Recherche de la zone de la ville (Nominatim)…');
       const u='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(city)+(cc?'&countrycodes='+cc.toLowerCase():'');
-      const r=await fetch(u);jl('   réponse Nominatim : HTTP '+r.status);
+      const r=await fetch(u,{signal:window._ctl.signal});jl('   réponse Nominatim : HTTP '+r.status);
       const jr=await r.json();if(jr[0]&&jr[0].boundingbox){bb=jr[0].boundingbox.map(Number);jl('   zone trouvée : '+bb.join(', '))}else{jl('   zone non trouvée dans Nominatim')}
     }catch(x){jl('   erreur Nominatim : '+x.message)}
     if(!bb){jl('2. Recherche du point de la ville (secours)…');
@@ -169,11 +169,13 @@ async function runCity(){window._ctl=new AbortController();if(!(($('#cq').value|
       const d=0.12;bb=[g0.lat-d,g0.lat+d,g0.lng-d,g0.lng+d];jl('   point trouvé, zone de secours : '+bb.map(x=>x.toFixed(3)).join(', '))}
     const [s,n,w,ea]=bb;
     const q='[out:json][timeout:90];(nwr["amenity"="place_of_worship"]["religion"="muslim"]('+s+','+w+','+n+','+ea+');nwr["building"="mosque"]('+s+','+w+','+n+','+ea+'););out center tags;';
+    if(window._ctl.signal.aborted)throw new Error('arrêté');
     jl('3. Recherche des mosquées sur OpenStreetMap…');
     let data=null;
     for(const u of ['/api/overpass','https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter']){
+      if(window._ctl.signal.aborted)break;
       try{jl('   essai : '+u);
-        const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)});
+        if(window._ctl.signal.aborted)throw new Error('arrêté');const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q),signal:window._ctl.signal});
         jl('   réponse : HTTP '+r.status);
         if(!r.ok)continue;const j=await r.json();if(j&&j.elements){data=j;break}
       }catch(x){jl('   erreur : '+x.message)}
@@ -184,6 +186,7 @@ async function runCity(){window._ctl=new AbortController();if(!(($('#cq').value|
     const rows=[...got.values()];rows.forEach(r=>{if(!r.city)r.city=city});
     jl('   '+data.elements.length+' élément(s) reçu(s), '+rows.length+' mosquée(s) distincte(s)');
     if(!rows.length){jl('Aucune mosquée à importer pour '+city+'.');return}
+    if(window._ctl.signal.aborted)throw new Error('arrêté');
     jl('4. Enregistrement dans la base (lots de 200)…');
     let ok=0;
     for(let i=0;i<rows.length;i+=200){
@@ -194,7 +197,7 @@ async function runCity(){window._ctl=new AbortController();if(!(($('#cq').value|
     }
     jl('TERMINÉ : '+ok+' mosquée(s) enregistrée(s) pour '+city+'.');
     if(typeof showCount==='function')showCount();
-  }catch(er){jl('ERREUR INATTENDUE : '+er.message)}
+  }catch(er){jl(er.message==='arrêté'?'Import arrêté par l’administrateur. Rien de plus n’a été enregistré.':'ERREUR INATTENDUE : '+er.message)}
   finally{if(btn)btn.disabled=false}
 }
 
@@ -206,7 +209,7 @@ async function home(){(async()=>{const ao=document.getElementById('adminOnly');c
   if(r.error||!r.data||!r.data.length){app.innerHTML=`<h1>Accès réservé</h1><div class="card">Ce compte n’est pas administrateur de l’annuaire.<br><br>Dans Supabase (SQL Editor), exécute :<br><code>insert into app_admins select id from auth.users where email = '${U.email}';</code><br><br>(après avoir exécuté <code>directory.sql</code>), puis recharge cette page.<br><button id="out">Déconnexion</button></div>`;
     $('#out').onclick=async()=>{await sb.auth.signOut();init()};return}
   app.innerHTML=`<h1>Importer les mosquées</h1><div class="card">Source : OpenStreetMap (données libres, © contributeurs OpenStreetMap). L’import peut durer plusieurs minutes : garde cette page ouverte.</div>
-  <h1>Mise à jour de la base locale</h1><div class="card"><label>Pays</label><select id="ck" style="width:100%;padding:10px;font:inherit;border-radius:12px"><option value="" selected disabled>Veuillez choisir votre pays</option>${CA.map(x=>`<option value="${x[0]}">${x[2]} ${x[1]}</option>`).join('')}</select><label>Ville (tape le début, une liste se propose)</label><input id="cq" placeholder="Veuillez choisir votre ville" style="width:100%;padding:10px;font:inherit;background:#ffffff1f;color:#fff;border:1px solid #ffffff44;border-radius:12px"><div id="cqs"></div><div id="cntbox" class="card" style="margin-top:10px;font-size:.95rem"></div><button id="goc">Importer cette ville</button><button id="gocs" class="alt" type="button">Chercher</button><button id="gocx" class="alt" type="button">Effacer</button><button id="gocr" class="alt" type="button">Recalculer</button><button id="gocst" class="alt" type="button" style="border-color:#ff8a8a;color:#ff8a8a">Arrêter</button><pre id="log" style="white-space:pre-wrap;font-size:.92rem;margin-top:10px;min-height:0"></pre></div><h1>Ajouts automatiques à vérifier</h1><div id="unv"></div>`;
+  <h1>Mise à jour de la base locale</h1><div class="card"><label>Pays</label><select id="ck" style="width:100%;padding:10px;font:inherit;border-radius:12px"><option value="" selected disabled>Veuillez choisir votre pays</option>${CA.map(x=>`<option value="${x[0]}">${x[2]} ${x[1]}</option>`).join('')}</select><label>Ville (tape le début, une liste se propose)</label><input id="cq" placeholder="Veuillez choisir votre ville" style="width:100%;padding:10px;font:inherit;background:#ffffff1f;color:#fff;border:1px solid #ffffff44;border-radius:12px"><div id="cqs"></div><div id="cntbox" class="card" style="margin-top:10px;font-size:.95rem"></div><button id="goc">Importer cette ville</button><button id="gocs" class="alt" type="button">Chercher</button><button id="gocx" class="alt" type="button">Effacer</button><button id="gocr" class="alt" type="button">Recalculer</button><button id="gocst" class="alt" type="button" style="border-color:#ff8a8a;color:#ff8a8a">Arrêter</button><pre id="log" style="white-space:pre-wrap;font-size:.92rem;margin-top:10px;min-height:0"></pre></div><h1>Propositions des gestionnaires</h1><div id="unv"></div>`;
   const _g=$('#go');if(_g)_g.onclick=run;$('#goc').onclick=()=>{busy=false;$('#goc').disabled=false;runCity()};attachCitySuggest();$('#ck').onchange=showCount;let _cT=null;$('#cq').addEventListener('input',()=>{clearTimeout(_cT);_cT=setTimeout(showCount,500)});showCount();$('#gocs').onclick=()=>showCount();$('#gocst').onclick=()=>{if(window._ctl)window._ctl.abort();const _p=$('#log');if(_p)_p.textContent+='Arrêté par l’administrateur.\n';const _c=$('#cntbox');if(_c&&_c.innerHTML.indexOf('en cours')>=0)_c.innerHTML+='<div style="opacity:.7">Calcul arrêté.</div>'};$('#gocr').onclick=()=>{Object.keys(localStorage).filter(k=>k.startsWith('ovc:')).forEach(k=>localStorage.removeItem(k));showCount()};$('#gocx').onclick=()=>{$('#cq').value='';$('#cntbox').innerHTML='';$('#log').textContent=''};loadSug();loadUnv()}
 function attachCitySuggest(){const inp=document.getElementById('cq');if(!inp)return;const box=document.getElementById('cqs');let tm=null,seq=0;
   const clear=()=>{if(box)box.innerHTML=''};
@@ -235,11 +238,12 @@ async function ovCount(q,key){
       if(!r.ok)return null;const j=await r.json();const t=j.elements&&j.elements[0]&&j.elements[0].tags&&j.elements[0].tags.total;return t!=null?Number(t):null}
     catch(e){return null}finally{clearTimeout(tm)}};
   for(const u of ['https://overpass-api.de/api/interpreter','/api/overpass','https://overpass.kumi.systems/api/interpreter']){
+    if(window._ctl&&window._ctl.signal.aborted)return null;
     const v=await tryOne(u);
     if(v!=null){_ovCache[q]=v;if(key){try{localStorage.setItem('ovc:'+key,JSON.stringify({v:v,t:Date.now()}))}catch(e){}}return v}}
   return null}
 async function showCount(){const _b=document.getElementById('gocs');if(_b)_b.disabled=true;try{await showCountCore()}finally{const _c=document.getElementById('gocs');if(_c)_c.disabled=false}}
-async function showCountCore(){window._ctl=new AbortController();const box=document.getElementById('cntbox');if(!box)return;
+async function showCountCore(){const _ck0=(document.getElementById('ck')||{}).value;if(!_ck0){const _bx0=document.getElementById('cntbox');if(_bx0)_bx0.innerHTML='';return}window._ctl=new AbortController();const box=document.getElementById('cntbox');if(!box)return;
   const cc=($('#ck')||{}).value||'';const row=CA.find(x=>x[0]===cc);const name=row?row[1]:cc;const city=(($('#cq')||{}).value||'').trim();
   const cnt=async(mk)=>{try{const r=await mk();return r.error?0:(r.count||0)}catch(e){return 0}};
   const dirC=await cnt(()=>sb.from('mosque_directory').select('osm_id',{count:'exact',head:true}).eq('country',cc));
@@ -255,7 +259,9 @@ async function showCountCore(){window._ctl=new AbortController();const box=docum
   draw(null,null);
   const sub='<div style="font-size:.8rem;opacity:.7;margin-top:4px">Comptage OpenStreetMap en cours… (peut prendre jusqu’à 30 s)</div>';
   box.innerHTML=box.innerHTML+sub;
+  if(window._ctl&&window._ctl.signal.aborted){box.innerHTML=box.innerHTML.replace(/<div style="font-size:.8rem[^]*?<\/div>/,'')+'<div style="opacity:.7">Calcul arrêté.</div>';return}
   const cTrouv=await ovCount('[out:json][timeout:60];area["ISO3166-1"="'+cc+'"][admin_level=2]->.a;(nwr["amenity"="place_of_worship"]["religion"="muslim"](area.a);nwr["building"="mosque"](area.a););out count;','pays|'+cc);
+  if(window._ctl&&window._ctl.signal.aborted){box.innerHTML+='<div style="opacity:.7">Calcul arrêté.</div>';return}
   let vTrouv=null;
   if(z){vTrouv=await ovCount('[out:json][timeout:60];(nwr["amenity"="place_of_worship"]["religion"="muslim"]('+z[0]+','+z[2]+','+z[1]+','+z[3]+');nwr["building"="mosque"]('+z[0]+','+z[2]+','+z[1]+','+z[3]+'););out count;','ville|'+cc+'|'+city+'|'+z.join(','))}
   const fail='<span style="opacity:.7">délai dépassé : clique sur Recalculer</span>';
