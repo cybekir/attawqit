@@ -18,7 +18,7 @@ async function geoAny(q,cc){try{const r=await fetch('https://nominatim.openstree
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=169,H=(185+B*47)%360;
+(function(){var B=170,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 var c=[hx(H,75,12),hx(H,65,22),hx(H,70,36),hx(H,58,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -107,16 +107,22 @@ async function approve(x){let lat=x.lat,lng=x.lng;
   if(lat==null){try{const q=[x.address,x.city].filter(Boolean).join(', ');const gg=await geoAny(q,x.country);if(!gg)throw 0;lat=gg.lat;lng=gg.lng}catch(e){alert('Adresse introuvable : rejette la suggestion ou ajoute-la à la main.');return}}
   const r=await sb.from('mosque_directory').upsert({osm_id:'s-'+x.id,name:x.name,address:x.address,city:x.city,country:x.country,lat,lng},{onConflict:'osm_id'});
   if(r.error){alert(r.error.message);return}await sb.from('mosque_suggestions').delete().eq('id',x.id);loadSug()}
-async function runCity(){if(busy)return;const city=$('#cq').value.trim(),cc=$('#ck').value;if(!city)return;busy=true;$('#goc').disabled=true;
-  try{log('\n▶ '+city+' ('+(C[cc]?C[cc][0]:cc)+')');
+async function runCity(){if(busy)return;const city=$('#cq').value.trim(),cc=$('#ck').value;if(!city){log('Tape le nom d’une ville.');return}
+  busy=true;$('#goc').disabled=true;const out=$('#log');if(out)out.textContent='';
+  try{log('Recherche de '+city+' ('+(C[cc]?C[cc][0]:cc)+')…');
     const g0=await geoAny(city,cc);const g=g0?[{lat:String(g0.lat),lon:String(g0.lng)}]:[];
-    if(!g[0]){log('  ✘ ville introuvable');return}
-    const [s,n,w,e]=g[0].boundingbox.map(Number);
-    const q=`[out:json][timeout:90];(nwr["amenity"="place_of_worship"]["religion"="muslim"](${s},${w},${n},${e});nwr["building"="mosque"](${s},${w},${n},${e}););out center tags;`;
+    if(!g[0]){log('Ville introuvable. Vérifie l’orthographe ou choisis une autre ville.');return}
+    const [s,n,w,ea]=g[0].boundingbox.map(Number);
+    const q=`[out:json][timeout:90];(nwr["amenity"="place_of_worship"]["religion"="muslim"](${s},${w},${n},${ea});nwr["building"="mosque"](${s},${w},${n},${ea}););out center tags;`;
     const data=await overpass(q),got=new Map();for(const el of data.elements){const r=toRow(el,cc);if(r)got.set(r.osm_id,r)}
-    const rows=[...got.values()];log('  '+rows.length+' mosquées trouvées');
-    if(rows.length){const r=await sb.from('mosque_directory').upsert(rows,{onConflict:'osm_id'});log(r.error?'  ✘ '+r.error.message:'✔ '+rows.length+' mosquées enregistrées')}
-  }catch(er){log('  ✘ '+er.message)}finally{busy=false;$('#goc').disabled=false}}
+    const rows=[...got.values()];
+    if(!rows.length){log('Aucune mosquée trouvée à '+city+' sur OpenStreetMap. Rien n’a été importé.');return}
+    const r=await sb.from('mosque_directory').upsert(rows,{onConflict:'osm_id'});
+    if(r.error){log('Erreur pendant l’import : '+r.error.message);return}
+    log('Import terminé : '+rows.length+' mosquée(s) importée(s) pour '+city+'.');
+    if(typeof showCount==='function')showCount();
+  }catch(er){log('Erreur : '+er.message)}
+  finally{busy=false;$('#goc').disabled=false}}
 async function init(){const {data}=await sb.auth.getSession();U=data.session&&data.session.user;U?home():login()}
 function login(){const ao0=document.getElementById('adminOnly');if(ao0)ao0.style.display='none';app.innerHTML=`<div style="text-align:center;margin:4px 0 10px"><a href="admin.html" aria-label="Accueil" style="display:inline-block;line-height:0;text-decoration:none"><img src="attawqit-logo.png" alt="Attawqit" style="width:84px;height:84px;border-radius:10px;object-fit:cover"></a></div><h1>Attawqit — administration du site</h1><div class="card"><label>E-mail</label><input id="e" type="email"><label>Mot de passe</label><input id="p" type="password"><button id="in">Connexion</button></div>`;
   $('#in').onclick=async()=>{const {error}=await sb.auth.signInWithPassword({email:$('#e').value.trim(),password:$('#p').value});error?alert(error.message):init()}}
@@ -125,8 +131,8 @@ async function home(){(async()=>{const ao=document.getElementById('adminOnly');c
   if(r.error||!r.data||!r.data.length){app.innerHTML=`<h1>Accès réservé</h1><div class="card">Ce compte n’est pas administrateur de l’annuaire.<br><br>Dans Supabase (SQL Editor), exécute :<br><code>insert into app_admins select id from auth.users where email = '${U.email}';</code><br><br>(après avoir exécuté <code>directory.sql</code>), puis recharge cette page.<br><button id="out">Déconnexion</button></div>`;
     $('#out').onclick=async()=>{await sb.auth.signOut();init()};return}
   app.innerHTML=`<h1>Importer les mosquées</h1><div class="card">Source : OpenStreetMap (données libres, © contributeurs OpenStreetMap). L’import peut durer plusieurs minutes : garde cette page ouverte.</div>
-  <p style="color:#bbb">Import par pays supprimé : utilise la recherche par ville.</p><h1>Importer une seule ville</h1><div class="card"><label>Pays</label><select id="ck" style="width:100%;padding:10px;font:inherit;border-radius:12px">${CA.map(x=>`<option value="${x[0]}">${x[2]} ${x[1]}</option>`).join('')}</select><label>Ville (tape le début, une liste se propose)</label><input id="cq" placeholder="ex. Lyon" style="width:100%;padding:10px;font:inherit;background:#ffffff1f;color:#fff;border:1px solid #ffffff44;border-radius:12px"><div id="cqs"></div><div id="cntbox" class="card" style="margin-top:10px;font-size:.95rem"></div><button id="goc">Importer cette ville</button></div><h1>Suggestions des utilisateurs</h1><div id="sug"></div><h1>Ajouts automatiques à vérifier</h1><div id="unv"></div>`;
-  const _g=$('#go');if(_g)_g.onclick=run;$('#goc').onclick=runCity;attachCitySuggest();$('#ck').onchange=showCount;let _cT=null;$('#cq').addEventListener('input',()=>{clearTimeout(_cT);_cT=setTimeout(showCount,500)});showCount();loadSug();loadUnv()}
+  <p style="color:#bbb">Import par pays supprimé : utilise la recherche par ville.</p><h1>Importer une seule ville</h1><div class="card"><label>Pays</label><select id="ck" style="width:100%;padding:10px;font:inherit;border-radius:12px">${CA.map(x=>`<option value="${x[0]}">${x[2]} ${x[1]}</option>`).join('')}</select><label>Ville (tape le début, une liste se propose)</label><input id="cq" placeholder="ex. Lyon" style="width:100%;padding:10px;font:inherit;background:#ffffff1f;color:#fff;border:1px solid #ffffff44;border-radius:12px"><div id="cqs"></div><div id="cntbox" class="card" style="margin-top:10px;font-size:.95rem"></div><button id="goc">Importer cette ville</button><button id="gocs" class="alt" type="button">Chercher</button><button id="gocx" class="alt" type="button">Effacer</button><pre id="log" style="white-space:pre-wrap;font-size:.92rem;margin-top:10px;min-height:0"></pre></div><h1>Suggestions des utilisateurs</h1><div id="sug"></div><h1>Ajouts automatiques à vérifier</h1><div id="unv"></div>`;
+  const _g=$('#go');if(_g)_g.onclick=run;$('#goc').onclick=runCity;attachCitySuggest();$('#ck').onchange=showCount;let _cT=null;$('#cq').addEventListener('input',()=>{clearTimeout(_cT);_cT=setTimeout(showCount,500)});showCount();$('#gocs').onclick=()=>showCount();$('#gocx').onclick=()=>{$('#cq').value='';$('#cntbox').innerHTML='';$('#log').textContent=''};loadSug();loadUnv()}
 function attachCitySuggest(){const inp=document.getElementById('cq');if(!inp)return;const box=document.getElementById('cqs');let tm=null,seq=0;
   const clear=()=>{if(box)box.innerHTML=''};
   inp.addEventListener('input',()=>{clearTimeout(tm);const q=inp.value.trim();if(q.length<2){clear();return}
