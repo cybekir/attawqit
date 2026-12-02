@@ -18,7 +18,7 @@ async function geoAny(q,cc){try{const r=await fetch('https://nominatim.openstree
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=177,H=(185+B*47)%360;
+(function(){var B=178,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 var c=[hx(H,75,12),hx(H,65,22),hx(H,70,36),hx(H,58,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -184,19 +184,27 @@ async function cityZone(city,cc){const k=city+'|'+cc;if(k in _zoneCache)return _
   try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(city)+(cc?'&countrycodes='+cc.toLowerCase():''));
     const j=await r.json();_zoneCache[k]=(j[0]&&j[0].boundingbox)?j[0].boundingbox.map(Number):null}catch(e){_zoneCache[k]=null}
   return _zoneCache[k]}
+const _ovCache={};
+async function ovCount(q){if(q in _ovCache)return _ovCache[q];
+  for(const u of ['/api/overpass','https://overpass-api.de/api/interpreter']){
+    try{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)});
+      if(!r.ok)continue;const j=await r.json();const t=j.elements&&j.elements[0]&&j.elements[0].tags&&j.elements[0].tags.total;
+      if(t!=null){_ovCache[q]=Number(t);return _ovCache[q]}}catch(e){}}
+  return null}
 async function showCount(){const box=document.getElementById('cntbox');if(!box)return;
   const cc=($('#ck')||{}).value||'';const row=CA.find(x=>x[0]===cc);const name=row?row[1]:cc;const city=(($('#cq')||{}).value||'').trim();
   const cnt=async(mk)=>{try{const r=await mk();return r.error?0:(r.count||0)}catch(e){return 0}};
-  const dirC=await cnt(()=>sb.from('mosque_directory').select('osm_id',{count:'exact',head:true}).eq('country',cc));
-  const mosC=await cnt(()=>sb.from('mosques').select('id',{count:'exact',head:true}).eq('country',name));
-  let txt='<div><b>'+esc(name)+'</b> '+(dirC+mosC)+' mosquée(s) enregistrées dans la base</div>';
+  box.innerHTML='<div>Calcul en cours…</div>';
+  const z=city?await cityZone(city,cc):null;
+  const zq=z?'city.ilike.%'+city+'%,and(lat.gte.'+z[0]+',lat.lte.'+z[1]+',lng.gte.'+z[2]+',lng.lte.'+z[3]+')':null;
+  const dc=city?await cnt(()=>sb.from('mosque_directory').select('osm_id',{count:'exact',head:true}).eq('country',cc).or(zq||'city.ilike.%'+city+'%')):0;
+  const mc=city?await cnt(()=>sb.from('mosques').select('id',{count:'exact',head:true}).eq('country',name).or(zq||'city.ilike.%'+city+'%')):0;
+  const cTrouv=await ovCount('[out:json][timeout:120];area["ISO3166-1"="'+cc+'"][admin_level=2]->.a;(nwr["amenity"="place_of_worship"]["religion"="muslim"](area.a);nwr["building"="mosque"](area.a););out count;');
+  let txt='<div><b>'+esc(name)+'</b> : '+(cTrouv!=null?cTrouv:'?')+' mosquée(s) trouvées</div>';
   if(city){
-    const z=await cityZone(city,cc);
-    const dOr=z?'city.ilike.%'+city+'%,and(lat.gte.'+z[0]+',lat.lte.'+z[1]+',lng.gte.'+z[2]+',lng.lte.'+z[3]+')':'city.ilike.%'+city+'%';
-    const mOr=z?'city.ilike.%'+city+'%,and(lat.gte.'+z[0]+',lat.lte.'+z[1]+',lng.gte.'+z[2]+',lng.lte.'+z[3]+')':'city.ilike.%'+city+'%';
-    const dc=await cnt(()=>sb.from('mosque_directory').select('osm_id',{count:'exact',head:true}).eq('country',cc).or(dOr));
-    const mc=await cnt(()=>sb.from('mosques').select('id',{count:'exact',head:true}).eq('country',name).or(mOr));
-    txt+='<div><b>'+esc(city)+'</b> '+(dc+mc)+' mosquée(s) enregistrées dans la base · '+mc+' inscrites (avec gestionnaire)</div>'}
+    const vTrouv=z?await ovCount('[out:json][timeout:90];(nwr["amenity"="place_of_worship"]["religion"="muslim"]('+z[0]+','+z[2]+','+z[1]+','+z[3]+');nwr["building"="mosque"]('+z[0]+','+z[2]+','+z[1]+','+z[3]+'););out count;'):null;
+    txt+='<div><b>'+esc(city)+'</b> : '+(vTrouv!=null?vTrouv:'?')+' mosquée(s) trouvées</div>';
+    txt+='<div><b>'+esc(city)+'</b> : '+(dc+mc)+' mosquée(s) enregistrées dans la base locale</div>'}
   box.innerHTML=txt}
 async function loadUnv(){const el=document.getElementById('unv');if(!el)return;el.innerHTML='Chargement…';
   const r=await sb.from('propositions').select('id,name,city,country,osm_id,lat,lng,created_at').eq('status','en_attente').order('created_at');
