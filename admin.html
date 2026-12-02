@@ -18,7 +18,7 @@ async function geoAny(q,cc){try{const r=await fetch('https://nominatim.openstree
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=176,H=(185+B*47)%360;
+(function(){var B=177,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 var c=[hx(H,75,12),hx(H,65,22),hx(H,70,36),hx(H,58,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -189,14 +189,14 @@ async function showCount(){const box=document.getElementById('cntbox');if(!box)r
   const cnt=async(mk)=>{try{const r=await mk();return r.error?0:(r.count||0)}catch(e){return 0}};
   const dirC=await cnt(()=>sb.from('mosque_directory').select('osm_id',{count:'exact',head:true}).eq('country',cc));
   const mosC=await cnt(()=>sb.from('mosques').select('id',{count:'exact',head:true}).eq('country',name));
-  let txt='<div><b>'+esc(name)+'</b> '+(dirC+mosC)+' mosquée(s) trouvées</div>';
+  let txt='<div><b>'+esc(name)+'</b> '+(dirC+mosC)+' mosquée(s) enregistrées dans la base</div>';
   if(city){
     const z=await cityZone(city,cc);
     const dOr=z?'city.ilike.%'+city+'%,and(lat.gte.'+z[0]+',lat.lte.'+z[1]+',lng.gte.'+z[2]+',lng.lte.'+z[3]+')':'city.ilike.%'+city+'%';
     const mOr=z?'city.ilike.%'+city+'%,and(lat.gte.'+z[0]+',lat.lte.'+z[1]+',lng.gte.'+z[2]+',lng.lte.'+z[3]+')':'city.ilike.%'+city+'%';
     const dc=await cnt(()=>sb.from('mosque_directory').select('osm_id',{count:'exact',head:true}).eq('country',cc).or(dOr));
     const mc=await cnt(()=>sb.from('mosques').select('id',{count:'exact',head:true}).eq('country',name).or(mOr));
-    txt+='<div><b>'+esc(city)+'</b> '+(dc+mc)+' mosquée(s) trouvées · '+mc+' inscrites dans la base</div>'}
+    txt+='<div><b>'+esc(city)+'</b> '+(dc+mc)+' mosquée(s) enregistrées dans la base · '+mc+' inscrites (avec gestionnaire)</div>'}
   box.innerHTML=txt}
 async function loadUnv(){const el=document.getElementById('unv');if(!el)return;el.innerHTML='Chargement…';
   const r=await sb.from('propositions').select('id,name,city,country,osm_id,lat,lng,created_at').eq('status','en_attente').order('created_at');
