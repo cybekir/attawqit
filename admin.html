@@ -18,7 +18,7 @@ async function geoAny(q,cc){try{const r=await fetch('https://nominatim.openstree
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=181,H=(185+B*47)%360;
+(function(){var B=182,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 var c=[hx(H,75,12),hx(H,65,22),hx(H,70,36),hx(H,58,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -164,8 +164,8 @@ async function home(){(async()=>{const ao=document.getElementById('adminOnly');c
   if(r.error||!r.data||!r.data.length){app.innerHTML=`<h1>Accès réservé</h1><div class="card">Ce compte n’est pas administrateur de l’annuaire.<br><br>Dans Supabase (SQL Editor), exécute :<br><code>insert into app_admins select id from auth.users where email = '${U.email}';</code><br><br>(après avoir exécuté <code>directory.sql</code>), puis recharge cette page.<br><button id="out">Déconnexion</button></div>`;
     $('#out').onclick=async()=>{await sb.auth.signOut();init()};return}
   app.innerHTML=`<h1>Importer les mosquées</h1><div class="card">Source : OpenStreetMap (données libres, © contributeurs OpenStreetMap). L’import peut durer plusieurs minutes : garde cette page ouverte.</div>
-  <p style="color:#bbb">Import par pays supprimé : utilise la recherche par ville.</p><h1>Mise à jour de la base locale</h1><div class="card"><label>Pays</label><select id="ck" style="width:100%;padding:10px;font:inherit;border-radius:12px">${CA.map(x=>`<option value="${x[0]}">${x[2]} ${x[1]}</option>`).join('')}</select><label>Ville (tape le début, une liste se propose)</label><input id="cq" placeholder="ex. Lyon" style="width:100%;padding:10px;font:inherit;background:#ffffff1f;color:#fff;border:1px solid #ffffff44;border-radius:12px"><div id="cqs"></div><div id="cntbox" class="card" style="margin-top:10px;font-size:.95rem"></div><button id="goc">Importer cette ville</button><button id="gocs" class="alt" type="button">Chercher</button><button id="gocx" class="alt" type="button">Effacer</button><pre id="log" style="white-space:pre-wrap;font-size:.92rem;margin-top:10px;min-height:0"></pre></div><h1>Suggestions des utilisateurs</h1><div id="sug"></div><h1>Ajouts automatiques à vérifier</h1><div id="unv"></div>`;
-  const _g=$('#go');if(_g)_g.onclick=run;$('#goc').onclick=()=>{busy=false;$('#goc').disabled=false;runCity()};attachCitySuggest();$('#ck').onchange=showCount;let _cT=null;$('#cq').addEventListener('input',()=>{clearTimeout(_cT);_cT=setTimeout(showCount,500)});showCount();$('#gocs').onclick=()=>showCount();$('#gocx').onclick=()=>{$('#cq').value='';$('#cntbox').innerHTML='';$('#log').textContent=''};loadSug();loadUnv()}
+  <p style="color:#bbb">Import par pays supprimé : utilise la recherche par ville.</p><h1>Mise à jour de la base locale</h1><div class="card"><label>Pays</label><select id="ck" style="width:100%;padding:10px;font:inherit;border-radius:12px">${CA.map(x=>`<option value="${x[0]}">${x[2]} ${x[1]}</option>`).join('')}</select><label>Ville (tape le début, une liste se propose)</label><input id="cq" placeholder="ex. Lyon" style="width:100%;padding:10px;font:inherit;background:#ffffff1f;color:#fff;border:1px solid #ffffff44;border-radius:12px"><div id="cqs"></div><div id="cntbox" class="card" style="margin-top:10px;font-size:.95rem"></div><button id="goc">Importer cette ville</button><button id="gocs" class="alt" type="button">Chercher</button><button id="gocx" class="alt" type="button">Effacer</button><button id="gocr" class="alt" type="button">Recalculer</button><pre id="log" style="white-space:pre-wrap;font-size:.92rem;margin-top:10px;min-height:0"></pre></div><h1>Suggestions des utilisateurs</h1><div id="sug"></div><h1>Ajouts automatiques à vérifier</h1><div id="unv"></div>`;
+  const _g=$('#go');if(_g)_g.onclick=run;$('#goc').onclick=()=>{busy=false;$('#goc').disabled=false;runCity()};attachCitySuggest();$('#ck').onchange=showCount;let _cT=null;$('#cq').addEventListener('input',()=>{clearTimeout(_cT);_cT=setTimeout(showCount,500)});showCount();$('#gocs').onclick=()=>showCount();$('#gocr').onclick=()=>{Object.keys(localStorage).filter(k=>k.startsWith('ovc:')).forEach(k=>localStorage.removeItem(k));showCount()};$('#gocx').onclick=()=>{$('#cq').value='';$('#cntbox').innerHTML='';$('#log').textContent=''};loadSug();loadUnv()}
 function attachCitySuggest(){const inp=document.getElementById('cq');if(!inp)return;const box=document.getElementById('cqs');let tm=null,seq=0;
   const clear=()=>{if(box)box.innerHTML=''};
   inp.addEventListener('input',()=>{clearTimeout(tm);const q=inp.value.trim();if(q.length<2){clear();return}
@@ -184,12 +184,14 @@ async function cityZone(city,cc){const k=city+'|'+cc;if(k in _zoneCache)return _
   try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(city)+(cc?'&countrycodes='+cc.toLowerCase():''));
     const j=await r.json();_zoneCache[k]=(j[0]&&j[0].boundingbox)?j[0].boundingbox.map(Number):null}catch(e){_zoneCache[k]=null}
   return _zoneCache[k]}
-const _ovCache={};
-async function ovCount(q){if(q in _ovCache)return _ovCache[q];
+const _ovCache={};const OV_TTL=7*864e5;
+async function ovCount(q,key){
+  if(key){try{const c=JSON.parse(localStorage.getItem('ovc:'+key)||'null');if(c&&Date.now()-c.t<OV_TTL)return c.v}catch(e){}}
+  if(q in _ovCache)return _ovCache[q];
   for(const u of ['/api/overpass','https://overpass-api.de/api/interpreter']){
     try{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)});
       if(!r.ok)continue;const j=await r.json();const t=j.elements&&j.elements[0]&&j.elements[0].tags&&j.elements[0].tags.total;
-      if(t!=null){_ovCache[q]=Number(t);return _ovCache[q]}}catch(e){}}
+      if(t!=null){const v=Number(t);_ovCache[q]=v;if(key){try{localStorage.setItem('ovc:'+key,JSON.stringify({v:v,t:Date.now()}))}catch(e){}}return v}}catch(e){}}
   return null}
 async function showCount(){const _b=document.getElementById('gocs');if(_b)_b.disabled=true;try{await showCountCore()}finally{const _c=document.getElementById('gocs');if(_c)_c.disabled=false}}
 async function showCountCore(){const box=document.getElementById('cntbox');if(!box)return;
@@ -200,10 +202,10 @@ async function showCountCore(){const box=document.getElementById('cntbox');if(!b
   const zq=z?'city.ilike.%'+city+'%,and(lat.gte.'+z[0]+',lat.lte.'+z[1]+',lng.gte.'+z[2]+',lng.lte.'+z[3]+')':null;
   const dc=city?await cnt(()=>sb.from('mosque_directory').select('osm_id',{count:'exact',head:true}).eq('country',cc).or(zq||'city.ilike.%'+city+'%')):0;
   const mc=city?await cnt(()=>sb.from('mosques').select('id',{count:'exact',head:true}).eq('country',name).or(zq||'city.ilike.%'+city+'%')):0;
-  const cTrouv=await ovCount('[out:json][timeout:120];area["ISO3166-1"="'+cc+'"][admin_level=2]->.a;(nwr["amenity"="place_of_worship"]["religion"="muslim"](area.a);nwr["building"="mosque"](area.a););out count;');
+  const cTrouv=await ovCount('[out:json][timeout:120];area["ISO3166-1"="'+cc+'"][admin_level=2]->.a;(nwr["amenity"="place_of_worship"]["religion"="muslim"](area.a);nwr["building"="mosque"](area.a););out count;','pays|'+cc);
   let txt='<div><b>'+esc(name)+'</b> : '+(cTrouv!=null?cTrouv:'?')+' mosquée(s) trouvées</div>';
   if(city){
-    const vTrouv=z?await ovCount('[out:json][timeout:90];(nwr["amenity"="place_of_worship"]["religion"="muslim"]('+z[0]+','+z[2]+','+z[1]+','+z[3]+');nwr["building"="mosque"]('+z[0]+','+z[2]+','+z[1]+','+z[3]+'););out count;'):null;
+    const vTrouv=z?await ovCount('[out:json][timeout:90];(nwr["amenity"="place_of_worship"]["religion"="muslim"]('+z[0]+','+z[2]+','+z[1]+','+z[3]+');nwr["building"="mosque"]('+z[0]+','+z[2]+','+z[1]+','+z[3]+'););out count;','ville|'+cc+'|'+city+'|'+z.join(',')):null;
     txt+='<div><b>'+esc(city)+'</b> : '+(vTrouv!=null?vTrouv:'?')+' mosquée(s) trouvées</div>';
     txt+='<div><b>'+esc(city)+'</b> : '+(dc+mc)+' mosquée(s) enregistrées dans la base locale</div>'}
   box.innerHTML=txt}
