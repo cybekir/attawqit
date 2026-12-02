@@ -20,7 +20,7 @@ const LIM_KM=new URLSearchParams(location.search).get("pro")==="1"?Infinity:3;
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=147,H=(185+B*47)%360;
+(function(){var B=151,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 function ap(h,sa){sa=sa==null?75:sa;var c=[hx(h,sa,12),hx(h,sa*.87,22),hx(h,sa*.93,36),hx(h,sa*.77,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -555,7 +555,7 @@ function pick(s){PR.dir=null;savePR();const row=(LASTR&&LASTR[0]||[]).concat(NEA
 function removeMosque(){PR.dir=null;SLUG=null;savePR();try{localStorage.removeItem('fav_slug');localStorage.removeItem('fav_meta')}catch(e){}try{history.replaceState(null,'',location.pathname+'#reglages')}catch(e){}applyPersonal();(async()=>{try{T=await getTimes()}catch(e){T=null}view()})()}
 const gbtn='class="opt on" style="text-decoration:none;display:inline-block"';
 function onboardHTML(){return `<div class="glass"><b style="font-size:1.4rem">${tx('welcome')}</b><p>${tx('onb')}</p><button class="opt on" onclick="usePos()">${tx('usepos')}</button> <a class="opt" style="text-decoration:none;display:inline-block" href="#proche">${tx('findm')}</a></div>`}
-const CTRY=['FR','PT','DE','IT','ES','BE','NL','GB','CH','AT','CA','TR','MA','DZ','TN','SN'];
+const CTRY=['MA','DZ','TN','LY','MR','SD','EG','GM','ML','NE','SN','KM','DJ','SO'];
 const FAC=[["women", "👩"], ["wudu", "🚿"], ["parking", "🅿️"], ["bike", "🚲"], ["ev", "🔌"], ["access", "♿"], ["adults", "📚"], ["kids", "🧒"], ["library", "📖"], ["blind", "👁️"], ["janaza", "🕊️"], ["eid", "🌙"], ["iftar", "🍽️"]];
 const FACL={"fr": {"women": "Espace pour femmes", "wudu": "Salle d’ablutions", "parking": "Parking", "bike": "Stationnement vélo", "ev": "Recharge voiture électrique", "access": "Accès handicapés", "adults": "Cours pour adultes", "kids": "Cours pour enfants", "library": "Bibliothèque", "blind": "Coran pour les malvoyants", "janaza": "Salât al-Janaza", "eid": "Salat al-Aïd", "iftar": "Iftar Ramadan"}, "en": {"women": "Women’s area", "wudu": "Ablution room", "parking": "Parking", "bike": "Bike parking", "ev": "EV charging", "access": "Wheelchair access", "adults": "Adult classes", "kids": "Children’s classes", "library": "Library", "blind": "Quran for the visually impaired", "janaza": "Janaza prayer", "eid": "Eid prayer", "iftar": "Ramadan iftar"}, "ar": {"women": "مصلى للنساء", "wudu": "مكان الوضوء", "parking": "موقف سيارات", "bike": "موقف دراجات", "ev": "شحن السيارات الكهربائية", "access": "وصول لذوي الإعاقة", "adults": "دروس للكبار", "kids": "دروس للأطفال", "library": "مكتبة", "blind": "مصحف لضعاف البصر", "janaza": "صلاة الجنازة", "eid": "صلاة العيد", "iftar": "إفطار رمضان"}, "de": {"women": "Frauenbereich", "wudu": "Waschraum (Wudu)", "parking": "Parkplatz", "bike": "Fahrradstellplatz", "ev": "E-Auto-Ladestation", "access": "Barrierefreier Zugang", "adults": "Kurse für Erwachsene", "kids": "Kurse für Kinder", "library": "Bibliothek", "blind": "Koran für Sehbehinderte", "janaza": "Totengebet (Janaza)", "eid": "Eid-Gebet", "iftar": "Ramadan-Iftar"}, "es": {"women": "Espacio para mujeres", "wudu": "Sala de abluciones", "parking": "Aparcamiento", "bike": "Aparcabicis", "ev": "Carga de coche eléctrico", "access": "Acceso para discapacitados", "adults": "Clases para adultos", "kids": "Clases para niños", "library": "Biblioteca", "blind": "Corán para personas con discapacidad visual", "janaza": "Oración fúnebre (Yanaza)", "eid": "Oración del Eid", "iftar": "Iftar de Ramadán"}, "pt": {"women": "Espaço para mulheres", "wudu": "Sala de abluções", "parking": "Estacionamento", "bike": "Estacionamento de bicicletas", "ev": "Carregamento de carros elétricos", "access": "Acesso para pessoas com deficiência", "adults": "Aulas para adultos", "kids": "Aulas para crianças", "library": "Biblioteca", "blind": "Alcorão para pessoas com deficiência visual", "janaza": "Oração fúnebre (Janaza)", "eid": "Oração do Eid", "iftar": "Iftar do Ramadão"}, "tr": {"women": "Kadınlar bölümü", "wudu": "Abdest alanı", "parking": "Otopark", "bike": "Bisiklet park yeri", "ev": "Elektrikli araç şarjı", "access": "Engelli erişimi", "adults": "Yetişkin dersleri", "kids": "Çocuk dersleri", "library": "Kütüphane", "blind": "Görme engelliler için Kur’an", "janaza": "Cenaze namazı", "eid": "Bayram namazı", "iftar": "Ramazan iftarı"}};
 const fl=k=>(FACL[LG()]||FACL.fr)[k]||k;
@@ -590,7 +590,7 @@ function facHTML(){if(SLUG&&!M.loaded)return `<div class="glass" style="margin-t
 function photosHTML(){const p=(M.photos||[]).filter(imgOk);return p.length?`<div class="glass">${p.map(u=>`<img src="${esc(u)}" alt="" loading="lazy" style="width:100%;border-radius:14px;margin:6px 0">`).join('')}</div>`:''}
 const cname=c=>{try{return new Intl.DisplayNames([LG()],{type:'region'}).of(c)}catch(e){return c}};
 const inpStyle='width:100%;padding:12px;border-radius:12px;background:#ffffff1f;color:#fff;border:1px solid #ffffff33;font:inherit';
-function nearHTML(){const cc=PR.cc||'FR';
+function nearHTML(){const cc=(CTRY.includes(PR.cc)?PR.cc:'MA');
   return `<div class="glass"><b style="font-size:1.4rem">${tx('nearT')}</b>
   <p><select id="qk">${CTRY.map(c=>`<option value="${c}" ${c===cc?'selected':''}>${flagOf(c)} ${esc(cname(c))}</option>`).join('')}</select></p>
   <p><input id="qc" placeholder="${esc(tx('cityPh'))}" value="${esc(PR.city||'')}" style="${inpStyle}" onkeydown="if(event.key==='Enter')searchCity()"></p>
@@ -605,7 +605,7 @@ let SGPOS=null;
 function toggleSg(){const d=$('#sg');d.style.display=d.style.display==='none'?'block':'none'}
 async function sgPos(){try{SGPOS=await getPos();alert(tx('sgPosOk'))}catch(e){alert(tx('noloc'))}}
 async function sgSend(){const name=$('#sgn').value.trim();if(name.length<2||$('#sgh').value)return;
-  const row={name:name.slice(0,200),address:$('#sga').value.trim().slice(0,300)||null,city:$('#sgc').value.trim().slice(0,120)||null,country:$('#qk').value||PR.cc||'FR',lat:SGPOS?SGPOS.lat:null,lng:SGPOS?SGPOS.lng:null};
+  const row={name:name.slice(0,200),address:$('#sga').value.trim().slice(0,300)||null,city:$('#sgc').value.trim().slice(0,120)||null,country:$('#qk').value||(CTRY.includes(PR.cc)?PR.cc:'MA'),lat:SGPOS?SGPOS.lat:null,lng:SGPOS?SGPOS.lng:null};
   try{const r=await fetch(`${SB}/mosque_suggestions`,{method:'POST',headers:{apikey:KEYSB,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(row)});
     if(!r.ok)throw 0;$('#sg').innerHTML=`<p>${tx('sgThanks')}</p>`}catch(e){alert(tx('sgErr'))}}
 function matchesCountry(c,cc){if(!cc)return true;const v=String(c||'').trim();if(!v)return true;
@@ -643,7 +643,7 @@ function renderRows(rows,city,tgt,keep){const nl=$(tgt||'#nl');NEARROWS=rows;if(
 const CCM={FR:12,MA:21,TN:18,DZ:19,TR:13,EG:5,SA:4,GB:3,DE:3,PT:3,IT:3,ES:3,BE:12,NL:3,CH:3,AT:3,CA:2,SN:3};
 let NEARROWS=[],LASTCITY=null;
 function pickDir(i){const m=NEARROWS[i];if(!m)return;
-  PR.dir={id:m.osm_id,name:m.name,address:m.address||'',city:m.city||'',lat:+m.lat,lng:+m.lng,country:m.country||PR.cc||'FR'};
+  PR.dir={id:m.osm_id,name:m.name,address:m.address||'',city:m.city||'',lat:+m.lat,lng:+m.lng,country:m.country||(CTRY.includes(PR.cc)?PR.cc:'MA')};
   if(!PR.mset){const k=CCM[PR.dir.country]||3,p=ANG[k];PR.method=k;if(p){PR.fa=p[0];PR.ia=p[1];PR.imin=p[1]==null?90:null}}
   try{localStorage.removeItem('fav_slug')}catch(e){}savePR();(async()=>{try{applyPersonal();T=await getTimes()}catch(e){}if(location.hash!=='')location.hash='';view()})()}
 async function enrichNums(list,RUN){
@@ -875,7 +875,7 @@ async function geocode(city,cc){const C=String(cc||'').toUpperCase(),lc=C.toLowe
 const flagOf=c=>String.fromCodePoint(...[...String(c).toUpperCase()].map(x=>0x1F1E6+x.charCodeAt(0)-65));
 function welcomeHTML(){return `<div class="wl"><div class="lgb"><img src="attawqit-logo.png" alt="Attawqit" style="width:100%;height:100%;object-fit:cover;border-radius:10px"></div><h1>${tx('wTitle')}</h1><p>${tx('wText')}</p>
   <button class="big" onclick="autoFind()">📍 ${tx('wFind')}</button>
-  <div class="wsel"><select id="wk" onchange="cityDraw()">${CTRY.map(c=>`<option value="${c}" ${c===(PR.cc||'FR')?'selected':''}>${flagOf(c)} ${esc(cname(c))}</option>`).join('')}</select></div>
+  <div class="wsel"><select id="wk" onchange="cityDraw()">${CTRY.map(c=>`<option value="${c}" ${c===((CTRY.includes(PR.cc)?PR.cc:'MA'))?'selected':''}>${flagOf(c)} ${esc(cname(c))}</option>`).join('')}</select></div>
 <div id="wcity"><input id="wq" placeholder="${esc(tx('cityPh'))}" style="${inpStyle}" onkeydown="if(event.key==='Enter')wCitySearch()"></div>
   <button id="wgo" class="big" onclick="wCitySearch()">🔍 ${tx('goSearch')}</button>
   <div id="wst"></div><div id="wres" style="text-align:start"></div><div id="wsrc"></div></div>`}
@@ -1031,7 +1031,7 @@ setInterval(async()=>{if(SLUG)await loadRemote(SLUG);else applyPersonal();const 
 setInterval(async()=>{if(SLUG){await loadRemote(SLUG,true);const t=await getTimes();if(t)T=t}},60000);
 try{applyPal()}catch(e){}
 
-;(function(){try{const P=new URLSearchParams(location.search);const q=P.get('q');if(!q)return;PR.city=q;PR.cc=(P.get('c')||PR.cc||'FR');savePR();location.hash='#proche';const t=setInterval(()=>{if($('#qc')){clearInterval(t);searchCity()}},200);setTimeout(()=>clearInterval(t),8000)}catch(e){}})();
+;(function(){try{const P=new URLSearchParams(location.search);const q=P.get('q');if(!q)return;PR.city=q;PR.cc=(P.get('c')||(CTRY.includes(PR.cc)?PR.cc:'MA'));savePR();location.hash='#proche';const t=setInterval(()=>{if($('#qc')){clearInterval(t);searchCity()}},200);setTimeout(()=>clearInterval(t),8000)}catch(e){}})();
 </script>
 </body>
 </html>
