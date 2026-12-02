@@ -17,7 +17,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=184,H=(185+B*47)%360;
+(function(){var B=191,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 var c=[hx(H,75,12),hx(H,65,22),hx(H,70,36),hx(H,58,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -431,4 +431,33 @@ init();
   document.addEventListener('change',e=>{for(const c in PAIR){if(PAIR[c]===e.target.id){const inp=document.getElementById(c);if(inp&&document.activeElement===inp)openFor(inp)}}});
   window.addEventListener('scroll',()=>{if(cur&&box.style.display==='block')place(cur)},true);
 })();
-</script></body></html>
+</script><script>(function(){
+  const add=()=>{document.querySelectorAll('input[type=password]').forEach(inp=>{
+    if(inp.dataset.eye)return;inp.dataset.eye='1';
+    const w=document.createElement('div');w.style.cssText='position:relative;display:block;width:100%';
+    inp.parentNode.insertBefore(w,inp);w.appendChild(inp);inp.style.paddingRight='46px';
+    const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Afficher le mot de passe');b.textContent='👁';
+    b.style.cssText='position:absolute;right:6px;top:50%;transform:translateY(-50%);min-height:34px;width:38px;padding:0;margin:0;background:none;border:0;font-size:18px;cursor:pointer;color:inherit';
+    b.onclick=()=>{const show=inp.type==='password';inp.type=show?'text':'password';b.textContent=show?'🙈':'👁';b.setAttribute('aria-label',show?'Masquer le mot de passe':'Afficher le mot de passe')};
+    w.appendChild(b)})};
+  add();new MutationObserver(add).observe(document.body,{childList:true,subtree:true});
+})();</script>
+<script>(function(){
+  const KEY='sb_publishable_urKZCjcq3EpnhS9Ou074ew_69KYE-b9';
+  window.alerteSecurite=async function(message){
+    try{await fetch('https://obnesncbmmfthxmkulof.supabase.co/functions/v1/notify-admins',{method:'POST',
+      headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+KEY},
+      body:JSON.stringify({kind:'securite',message:message,page:location.pathname,heure:new Date().toLocaleString('fr-FR'),navigateur:navigator.userAgent})})}catch(e){}};
+  const tryHook=()=>{
+    if(typeof sb==='undefined'||!sb.auth||sb.auth.__secu)return false;
+    sb.auth.__secu=true;
+    const _sip=sb.auth.signInWithPassword.bind(sb.auth);
+    sb.auth.signInWithPassword=async(c)=>{const r=await _sip(c);
+      if(r.error){const n=(+localStorage.getItem('echecs_connexion')||0)+1;localStorage.setItem('echecs_connexion',n);
+        if(n>=3){alerteSecurite('Échecs de connexion répétés ('+n+') pour : '+(c&&c.email||'inconnu'));localStorage.setItem('echecs_connexion','0')}}
+      else{localStorage.setItem('echecs_connexion','0');alerteSecurite('Connexion réussie : '+(c&&c.email||''))}
+      return r};
+    return true};
+  let tries=0;const iv=setInterval(()=>{if(tryHook()||++tries>50)clearInterval(iv)},200);
+})();</script>
+</body></html>

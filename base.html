@@ -120,7 +120,7 @@ function editCell(td){const row=rows[+td.parentNode.dataset.i];const c=td.datase
   inp.onblur=()=>done(true)}
 
 async function delRow(row){if(!confirm('Supprimer cette ligne ? Cette action est définitive.'))return;
-  const r=await sb.from(tbl).delete().eq(T[tbl].pk,pkOf(row));
+  const r=await sb.from(tbl).delete().eq(T[tbl].pk,pkOf(row));if(!r.error)alerteSecurite('Suppression d’une ligne dans la table '+tbl);
   if(r.error)alert('Erreur : '+r.error.message);load()}
 
 function applyFilters(q){let s=q;Object.keys(filters).forEach(c=>{if(filters[c]){s=s.ilike(c,'%'+filters[c]+'%')}});return s}
@@ -173,5 +173,34 @@ $('#add').onclick=async()=>{
 sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_OUT')showLogin()});
 init();
 </script>
+<script>(function(){
+  const add=()=>{document.querySelectorAll('input[type=password]').forEach(inp=>{
+    if(inp.dataset.eye)return;inp.dataset.eye='1';
+    const w=document.createElement('div');w.style.cssText='position:relative;display:block;width:100%';
+    inp.parentNode.insertBefore(w,inp);w.appendChild(inp);inp.style.paddingRight='46px';
+    const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Afficher le mot de passe');b.textContent='👁';
+    b.style.cssText='position:absolute;right:6px;top:50%;transform:translateY(-50%);min-height:34px;width:38px;padding:0;margin:0;background:none;border:0;font-size:18px;cursor:pointer;color:inherit';
+    b.onclick=()=>{const show=inp.type==='password';inp.type=show?'text':'password';b.textContent=show?'🙈':'👁';b.setAttribute('aria-label',show?'Masquer le mot de passe':'Afficher le mot de passe')};
+    w.appendChild(b)})};
+  add();new MutationObserver(add).observe(document.body,{childList:true,subtree:true});
+})();</script>
+<script>(function(){
+  const KEY='sb_publishable_urKZCjcq3EpnhS9Ou074ew_69KYE-b9';
+  window.alerteSecurite=async function(message){
+    try{await fetch('https://obnesncbmmfthxmkulof.supabase.co/functions/v1/notify-admins',{method:'POST',
+      headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+KEY},
+      body:JSON.stringify({kind:'securite',message:message,page:location.pathname,heure:new Date().toLocaleString('fr-FR'),navigateur:navigator.userAgent})})}catch(e){}};
+  const tryHook=()=>{
+    if(typeof sb==='undefined'||!sb.auth||sb.auth.__secu)return false;
+    sb.auth.__secu=true;
+    const _sip=sb.auth.signInWithPassword.bind(sb.auth);
+    sb.auth.signInWithPassword=async(c)=>{const r=await _sip(c);
+      if(r.error){const n=(+localStorage.getItem('echecs_connexion')||0)+1;localStorage.setItem('echecs_connexion',n);
+        if(n>=3){alerteSecurite('Échecs de connexion répétés ('+n+') pour : '+(c&&c.email||'inconnu'));localStorage.setItem('echecs_connexion','0')}}
+      else{localStorage.setItem('echecs_connexion','0');alerteSecurite('Connexion réussie : '+(c&&c.email||''))}
+      return r};
+    return true};
+  let tries=0;const iv=setInterval(()=>{if(tryHook()||++tries>50)clearInterval(iv)},200);
+})();</script>
 </body>
 </html>
