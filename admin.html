@@ -18,7 +18,7 @@ async function geoAny(q,cc){try{const r=await fetch('https://nominatim.openstree
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=167,H=(185+B*47)%360;
+(function(){var B=168,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 var c=[hx(H,75,12),hx(H,65,22),hx(H,70,36),hx(H,58,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -161,7 +161,6 @@ async function loadUnv(){const el=document.getElementById('unv');if(!el)return;e
   el.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!confirm('Effacer cette proposition ?'))return;await sb.from('propositions').delete().eq('id',b.dataset.del);loadUnv()});
 }
 async function loadSug(){const el=document.getElementById('sug');if(el)el.innerHTML='<div class="card">Les suggestions des utilisateurs sont supprimées : les utilisateurs choisissent uniquement une mosquée.</div>'}
-document.getElementById('cq').addEventListener('change',()=>showCount());document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.cqopt'))setTimeout(showCount,30)});document.getElementById('cq').addEventListener('blur',()=>setTimeout(showCount,150));
 init();
 </script><div id="adminOnly" style="display:none"><hr><h2>Liens</h2><div style="display:grid;gap:8px;margin:10px 0"><a class="alt" href="https://attawqit.pages.dev/gestion.html" target="_blank" rel="noopener" style="display:block;padding:10px;border-radius:12px;text-decoration:none">🛠️ Lien de gestion (responsables)</a><a class="alt" href="https://attawqit.pages.dev/admin.html" target="_blank" rel="noopener" style="display:block;padding:10px;border-radius:12px;text-decoration:none">🔐 Lien d’administration (site)</a><a class="alt" href="https://attawqit.pages.dev/diagnostic.html" target="_blank" rel="noopener" style="display:block;padding:10px;border-radius:12px;text-decoration:none">🧪 Lien de test (diagnostic)</a><a class="alt" href="https://attawqit.pages.dev/" target="_blank" rel="noopener" style="display:block;padding:10px;border-radius:12px;text-decoration:none">📱 Lien smartphone (application)</a><a class="alt" href="https://attawqit.pages.dev/#tv" target="_blank" rel="noopener" style="display:block;padding:10px;border-radius:12px;text-decoration:none">📺 Lien écran télé (général)</a><span style="display:block;padding:10px;font-size:.85rem;opacity:.8">Pour une télé précise, utilise le lien avec l’identifiant de la mosquée : attawqit.pages.dev/?id=IDENTIFIANT#tv (génère-le ci-dessous).</span><span style="display:block;padding:10px;opacity:.6">⌚ Lien smartwatch : bientôt disponible</span></div><p style="color:#bbb;font-size:.9rem"><b>Liens par mosquée</b> : saisis l’identifiant à 6 chiffres puis clique sur « Générer les liens » pour obtenir le lien smartphone et le lien écran télé de cette mosquée.</p><label>Identifiant de la mosquée (6 chiffres)</label><input id="lkid" inputmode="numeric" placeholder="ex. 482913"><button id="lkgo">Générer les liens</button><div id="lkout" style="margin-top:8px"></div><hr><h2>Importer un CSV dans l’annuaire</h2><p style="color:#bbb">Fichier CSV du script Python (14 colonnes). Les mosquées sont ajoutées à l’annuaire, non vérifiées.</p><input type="file" id="csvdir" accept=".csv,.txt" style="display:block;margin:8px 0"><button id="csvgo">Importer le CSV</button><pre id="csvlog" style="white-space:pre-wrap;font-size:.85rem"></pre>
 <script>
@@ -346,4 +345,4 @@ init();
   window.addEventListener('scroll',()=>{if(cur&&box.style.display==='block')place(cur)},true);
 })();
 </script>
-</body></html>
+<script>(function(){document.addEventListener('change',function(e){if(e.target&&e.target.id==='cq'&&typeof showCount==='function')showCount()});document.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('.cqopt')&&typeof showCount==='function')setTimeout(showCount,30)});document.addEventListener('blur',function(e){if(e.target&&e.target.id==='cq'&&typeof showCount==='function')setTimeout(showCount,150)},true);})();</script></body></html>
