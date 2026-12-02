@@ -18,7 +18,7 @@ async function geoAny(q,cc){try{const r=await fetch('https://nominatim.openstree
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=171,H=(185+B*47)%360;
+(function(){var B=172,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 var c=[hx(H,75,12),hx(H,65,22),hx(H,70,36),hx(H,58,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -110,9 +110,7 @@ async function approve(x){let lat=x.lat,lng=x.lng;
 async function runCity(){if(busy)return;const city=$('#cq').value.trim(),cc=$('#ck').value;if(!city){log('Tape le nom d’une ville.');return}
   busy=true;$('#goc').disabled=true;const out=$('#log');if(out)out.textContent='';
   try{log('Recherche de '+city+' ('+(C[cc]?C[cc][0]:cc)+')…');
-    const g0=await geoAny(city,cc);const g=g0?[{lat:String(g0.lat),lon:String(g0.lng)}]:[];
-    if(!g[0]){log('Ville introuvable. Vérifie l’orthographe ou choisis une autre ville.');return}
-    const [s,n,w,ea]=g[0].boundingbox.map(Number);
+    let bb=null;try{const jr=await(await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(city)+(cc?'&countrycodes='+cc.toLowerCase():''))).json();if(jr[0]&&jr[0].boundingbox)bb=jr[0].boundingbox.map(Number)}catch(x){}if(!bb){const g0=await geoAny(city,cc);if(!g0){log('Ville introuvable. Vérifie l’orthographe ou choisis une autre ville.');return}const d=0.12;bb=[g0.lat-d,g0.lat+d,g0.lng-d,g0.lng+d]}const [s,n,w,ea]=bb;
     const q=`[out:json][timeout:90];(nwr["amenity"="place_of_worship"]["religion"="muslim"](${s},${w},${n},${ea});nwr["building"="mosque"](${s},${w},${n},${ea}););out center tags;`;
     const data=await overpass(q),got=new Map();for(const el of data.elements){const r=toRow(el,cc);if(r)got.set(r.osm_id,r)}
     const rows=[...got.values()];
