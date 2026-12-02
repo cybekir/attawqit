@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Attawqit · Base de données</title>
+<style>
+  :root{--bg:#141026;--panel:#1d1838;--line:#3a3360;--ink:#f3eefc;--mute:#a89fc8;--gold:#fae3a5;--red:#ff8a8a}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+  header{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+  header h1{font-size:16px;margin:0;flex:1}
+  .wrap{display:grid;grid-template-columns:200px 1fr;height:calc(100vh - 50px)}
+  aside{background:var(--panel);border-right:1px solid var(--line);padding:10px;overflow:auto}
+  aside button{display:block;width:100%;text-align:left;margin:4px 0;padding:8px 10px;border-radius:8px;border:1px solid transparent;background:none;color:var(--ink);cursor:pointer}
+  aside button.on{background:#2c2550;border-color:var(--gold);color:var(--gold)}
+  main{display:flex;flex-direction:column;min-width:0}
+  .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;border-bottom:1px solid var(--line)}
+  input,select{background:#241f42;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit}
+  button.b{background:var(--gold);color:#2a1a05;border:0;border-radius:8px;padding:7px 12px;font-weight:700;cursor:pointer}
+  button.b.alt{background:#2c2550;color:var(--ink);border:1px solid var(--line)}
+  button.b.danger{background:none;color:var(--red);border:1px solid var(--red)}
+  .grid{overflow:auto;flex:1}
+  table{border-collapse:collapse;width:100%;min-width:800px}
+  th,td{border-bottom:1px solid var(--line);border-right:1px solid #2a2450;padding:6px 8px;text-align:left;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+  th{position:sticky;top:0;background:#26204a;cursor:pointer;user-select:none}
+  tr:hover td{background:#221c42}
+  td.edit input{width:100%;background:#fff;color:#111}
+  .filter input{width:100%;font-size:12px;padding:4px}
+  .foot{display:flex;gap:8px;align-items:center;padding:8px 10px;border-top:1px solid var(--line)}
+  .msg{padding:8px 10px;color:var(--mute)}
+  #login{max-width:360px;margin:60px auto;padding:20px;background:var(--panel);border-radius:14px;border:1px solid var(--line)}
+  #login input{width:100%;margin:6px 0}
+  .modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:9}
+  .modal.on{display:flex}
+  .modal .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;width:min(480px,92vw);max-height:90vh;overflow:auto}
+  .modal label{display:block;margin:8px 0;font-size:12px;color:var(--mute)}
+  .modal input{width:100%}
+</style>
+</head>
+<body>
+<header><h1>Base de données Attawqit</h1><span id="who" style="color:var(--mute)"></span><button class="b alt" id="out" style="display:none">Déconnexion</button></header>
+<div id="login" style="display:none">
+  <h2 style="margin-top:0">Connexion administrateur</h2>
+  <input id="e" type="email" placeholder="E-mail"><input id="p" type="password" placeholder="Mot de passe">
+  <button class="b" id="in">Se connecter</button>
+  <p style="color:var(--mute)">Réservé à l’administrateur du site.</p>
+</div>
+<div class="wrap" id="app" style="display:none">
+  <aside id="tables"></aside>
+  <main>
+    <div class="bar">
+      <input id="q" placeholder="Rechercher…" size="26">
+      <button class="b alt" id="go">Afficher</button>
+      <button class="b" id="add">+ Ajouter une ligne</button>
+      <button class="b alt" id="csv">Exporter CSV</button>
+      <span style="flex:1"></span>
+      <span id="info" style="color:var(--mute)"></span>
+    </div>
+    <div class="grid"><table id="t"></table></div>
+    <div class="foot">
+      <button class="b alt" id="prev">◀</button><span id="pg"></span><button class="b alt" id="next">▶</button>
+      <span style="flex:1"></span><span style="color:var(--mute)">Double-clic sur une cellule pour la modifier · Entrée valide · Échap annule</span>
+    </div>
+  </main>
+</div>
+<div class="modal" id="mod"><div class="box" id="modbox"></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+<script>
+const sb=supabase.createClient('https://obnesncbmmfthxmkulof.supabase.co','sb_publishable_urKZCjcq3EpnhS9Ou074ew_69KYE-b9');
+const $=s=>document.querySelector(s);
+const esc=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+// Tables accessibles : liste blanche. Les droits réels sont imposés par la base (RLS).
+const T={
+  mosques:{pk:'id',search:['name','city'],sort:'name'},
+  mosque_directory:{pk:'osm_id',search:['name','city'],sort:'name'},
+  villes:{pk:'id',search:['name'],sort:'name'},
+  propositions:{pk:'id',search:['name','city'],sort:'created_at'}
+};
+let tbl='mosques',page=0,SIZE=50,sortCol=null,sortAsc=true,rows=[],cols=[],filters={};
+const PAGE_OPTS=SIZE;
+
+function showLogin(){$('#login').style.display='block';$('#app').style.display='none';$('#out').style.display='none';$('#who').textContent=''}
+function showApp(email){$('#login').style.display='none';$('#app').style.display='grid';$('#out').style.display='inline-block';$('#who').textContent=email;buildTables();load()}
+
+async function init(){const {data}=await sb.auth.getSession();const u=data.session&&data.session.user;
+  if(!u){showLogin();return}
+  const r=await sb.from('app_admins').select('user_id').eq('user_id',u.id);
+  if(!r.data||!r.data.length){alert('Accès réservé à l’administrateur du site.');await sb.auth.signOut();showLogin();return}
+  showApp(u.email)}
+$('#in').onclick=async()=>{const {error}=await sb.auth.signInWithPassword({email:$('#e').value.trim(),password:$('#p').value});error?alert(error.message):init()};
+$('#out').onclick=async()=>{await sb.auth.signOut();showLogin()};
+
+function buildTables(){$('#tables').innerHTML=Object.keys(T).map(k=>'<button data-t="'+k+'" class="'+(k===tbl?'on':'')+'">'+k+'</button>').join('');
+  $('#tables').querySelectorAll('button').forEach(b=>b.onclick=()=>{tbl=b.dataset.t;page=0;sortCol=null;filters={};buildTables();load()})}
+
+function build(data){
+  cols=data.length?Object.keys(data[0]):[];
+  if(!cols.length){$('#t').innerHTML='<tr><td class="msg">Aucune donnée.</td></tr>';return}
+  let h='<thead><tr>'+cols.map(c=>'<th data-c="'+c+'">'+esc(c)+(sortCol===c?(sortAsc?' ▲':' ▼'):'')+'</th>').join('')+'<th>actions</th></tr>';
+  h+='<tr class="filter">'+cols.map(c=>'<th><input data-f="'+c+'" value="'+esc(filters[c]||'')+'" placeholder="filtrer"></th>').join('')+'<th></th></tr></thead><tbody>';
+  h+=data.map((r,i)=>'<tr data-i="'+i+'">'+cols.map(c=>'<td data-c="'+c+'" title="'+esc(r[c])+'">'+esc(r[c])+'</td>').join('')+'<td><button class="b danger" data-del="'+i+'">supprimer</button></td></tr>').join('');
+  h+='</tbody>';
+  $('#t').innerHTML=h;
+  $('#t').querySelectorAll('th[data-c]').forEach(th=>th.onclick=()=>{const c=th.dataset.c;if(sortCol===c)sortAsc=!sortAsc;else{sortCol=c;sortAsc=true}load()});
+  $('#t').querySelectorAll('input[data-f]').forEach(inp=>inp.onkeydown=e=>{if(e.key==='Enter'){filters[inp.dataset.f]=inp.value.trim();page=0;load()}});
+  $('#t').querySelectorAll('td[data-c]').forEach(td=>td.ondblclick=()=>editCell(td));
+  $('#t').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>delRow(data[+b.dataset.del]));
+}
+
+function pkOf(row){return row[T[tbl].pk]}
+function editCell(td){const row=rows[+td.parentNode.dataset.i];const c=td.dataset.c;if(c===T[tbl].pk)return;
+  const old=row[c];const inp=document.createElement('input');inp.value=old==null?'':String(old);td.classList.add('edit');td.innerHTML='';td.appendChild(inp);inp.focus();
+  const done=async(save)=>{if(!save){load();return}
+    let v=inp.value;if(typeof old==='boolean')v=v==='true';else if(typeof old==='number')v=v===''?null:Number(v);else v=v===''?null:v;
+    const u={};u[c]=v;const r=await sb.from(tbl).update(u).eq(T[tbl].pk,pkOf(row));
+    if(r.error){alert('Erreur : '+r.error.message);load();return}load()};
+  inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();done(true)}if(e.key==='Escape'){done(false)}};
+  inp.onblur=()=>done(true)}
+
+async function delRow(row){if(!confirm('Supprimer cette ligne ? Cette action est définitive.'))return;
+  const r=await sb.from(tbl).delete().eq(T[tbl].pk,pkOf(row));
+  if(r.error)alert('Erreur : '+r.error.message);load()}
+
+function applyFilters(q){let s=q;Object.keys(filters).forEach(c=>{if(filters[c]){s=s.ilike(c,'%'+filters[c]+'%')}});return s}
+
+async function load(){
+  if(!$('#t'))return;
+  $('#info').textContent='Chargement…';
+  const from=page*SIZE,to=from+SIZE-1;
+  let qb=sb.from(tbl).select('*',{count:'exact'});
+  const term=$('#q').value.trim();
+  if(term)qb=qb.or(T[tbl].search.map(c=>c+'.ilike.%'+term+'%').join(','));
+  Object.keys(filters).forEach(c=>{if(filters[c])qb=qb.ilike(c,'%'+filters[c]+'%')});
+  qb=qb.order(sortCol||T[tbl].sort,{ascending:sortCol?sortAsc:true,nullsFirst:false}).range(from,to);
+  const r=await qb;
+  if(r.error){$('#info').textContent='';$('#t').innerHTML='<tr><td class="msg">Erreur : '+esc(r.error.message)+'</td></tr>';return}
+  rows=r.data||[];
+  build(rows);
+  const total=r.count||0;const pages=Math.max(1,Math.ceil(total/SIZE));
+  $('#info').textContent=total+' ligne(s)';
+  $('#pg').textContent='Page '+(page+1)+' / '+pages;
+  $('#prev').disabled=page===0;$('#next').disabled=(page+1)>=pages;
+}
+
+$('#go').onclick=()=>{page=0;load()};
+$('#q').onkeydown=e=>{if(e.key==='Enter'){page=0;load()}};
+$('#prev').onclick=()=>{if(page>0){page--;load()}};
+$('#next').onclick=()=>{page++;load()};
+
+$('#csv').onclick=()=>{if(!rows.length)return;
+  const head=cols.join(';');const body=rows.map(r=>cols.map(c=>String(r[c]==null?'':r[c]).replace(/;/g,',').replace(/\n/g,' ')).join(';'));
+  const blob=new Blob(['\ufeff'+[head].concat(body).join('\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=tbl+'.csv';a.click()};
+
+$('#add').onclick=async()=>{
+  const sample=rows[0]||{};
+  const names=Object.keys(sample);
+  if(!names.length){alert('Affiche d’abord une table avec au moins une ligne, pour connaître ses colonnes.');return}
+  const editable=names.filter(c=>c!==T[tbl].pk);
+  $('#modbox').innerHTML='<h3 style="margin-top:0">Ajouter une ligne dans '+tbl+'</h3>'+editable.map(c=>'<label>'+esc(c)+'<input data-n="'+c+'"></label>').join('')+'<div style="margin-top:12px"><button class="b" id="save-new">Ajouter</button> <button class="b alt" id="cancel-new">Annuler</button></div>';
+  $('#mod').classList.add('on');
+  $('#cancel-new').onclick=()=>$('#mod').classList.remove('on');
+  $('#save-new').onclick=async()=>{const obj={};
+    $('#modbox').querySelectorAll('input[data-n]').forEach(i=>{const c=i.dataset.n;let v=i.value;if(v==='')return;
+      const t=typeof sample[c];if(t==='boolean')v=v==='true';else if(t==='number')v=Number(v);obj[c]=v});
+    const r=await sb.from(tbl).insert(obj);
+    if(r.error){alert('Erreur : '+r.error.message);return}
+    $('#mod').classList.remove('on');load()}
+};
+
+sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_OUT')showLogin()});
+init();
+</script>
+</body>
+</html>
