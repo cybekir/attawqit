@@ -20,7 +20,7 @@ const LIM_KM=new URLSearchParams(location.search).get("pro")==="1"?Infinity:3;
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=146,H=(185+B*47)%360;
+(function(){var B=147,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 function ap(h,sa){sa=sa==null?75:sa;var c=[hx(h,sa,12),hx(h,sa*.87,22),hx(h,sa*.93,36),hx(h,sa*.77,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -647,14 +647,22 @@ function pickDir(i){const m=NEARROWS[i];if(!m)return;
   if(!PR.mset){const k=CCM[PR.dir.country]||3,p=ANG[k];PR.method=k;if(p){PR.fa=p[0];PR.ia=p[1];PR.imin=p[1]==null?90:null}}
   try{localStorage.removeItem('fav_slug')}catch(e){}savePR();(async()=>{try{applyPersonal();T=await getTimes()}catch(e){}if(location.hash!=='')location.hash='';view()})()}
 async function enrichNums(list,RUN){
-  const need=(list||[]).filter(m=>m&&m.osm_id&&/^[nwr]\d+$/i.test(String(m.osm_id))&&!/^\d/.test(String(m.address||''))).slice(0,50);
-  if(!need.length)return;
-  const ids=need.map(m=>String(m.osm_id)[0].toUpperCase()+String(m.osm_id).slice(1)).join(',');
-  try{const r=await fetch('https://nominatim.openstreetmap.org/lookup?format=json&addressdetails=1&osm_ids='+ids+'&accept-language=fr');
-    const j=await r.json();let ch=false;
-    (Array.isArray(j)?j:[]).forEach(x=>{const key=((x.osm_type||'')[0]+x.osm_id).toLowerCase();const m=need.find(n=>String(n.osm_id).toLowerCase()===key);
-      if(m&&x.address&&x.address.house_number){m.address=(x.address.house_number+' '+(x.address.road||m.address||'')).trim();ch=true}});
-    if(ch&&RUN===window.SRUN)rr2(list)}catch(e){}
+  const need=(list||[]).filter(m=>m&&m.osm_id&&/^[nwr]\d+$/i.test(String(m.osm_id))&&!/^\d/.test(String(m.address||''))).slice(0,20);
+  let ch=false;
+  for(const m of need){
+    if(RUN!==window.SRUN)return;
+    const kind={n:'node',w:'way',r:'relation'}[String(m.osm_id)[0].toLowerCase()];
+    const id=String(m.osm_id).slice(1);
+    try{const r=await fetch('https://api.openstreetmap.org/api/0.6/'+kind+'/'+id+'.json');
+      const j=await r.json();const tags=(j.elements&&j.elements[0]&&j.elements[0].tags)||{};
+      const hn=tags['addr:housenumber'],st=String(tags['addr:street']||'').trim();
+      let addr='';
+      if(hn)addr=(String(hn)+' '+st).trim();
+      else if(/^\d/.test(st))addr=st;
+      if(addr){m.address=addr;ch=true}
+    }catch(e){}
+  }
+  if(ch&&RUN===window.SRUN)rr2(list);
 }
 async function searchCity(){const RUN=(window.SRUN=(window.SRUN||0)+1);LASTR=null;const stat=(box,on)=>{let e=document.getElementById('sstat');if(on){if(!e){e=document.createElement('div');e.id='sstat';e.className='glass';e.style.opacity='.8';box.prepend(e)}e.textContent=tx('searching')}else if(e)e.remove()};{const _n=document.getElementById('nl');if(_n)_n.innerHTML='<div style="display:flex;justify-content:center;padding:24px"><div class="atw-ring"></div></div>'}const rr=x=>{if(RUN===window.SRUN)renderRows(x,true)};const city=$('#qc').value.trim(),cc=$('#qk').value,nl=$('#nl');if(!city)return;PR.city=city;PR.cc=cc;savePR();
   stat(nl,true);let p;
