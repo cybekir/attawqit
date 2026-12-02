@@ -20,7 +20,7 @@ const LIM_KM=new URLSearchParams(location.search).get("pro")==="1"?Infinity:3;
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=184,H=(185+B*47)%360;
+(function(){var B=190,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 function ap(h,sa){sa=sa==null?75:sa;var c=[hx(h,sa,12),hx(h,sa*.87,22),hx(h,sa*.93,36),hx(h,sa*.77,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -595,14 +595,8 @@ function nearHTML(){const cc='';
   <p><select id="qk"><option value="" selected disabled>Veuillez choisir votre pays</option>${CTRY.map(c=>`<option value="${c}" ${c===cc?'selected':''}>${flagOf(c)} ${esc(cname(c))}</option>`).join('')}</select></p>
   <p><input id="qc" placeholder="Veuillez choisir votre ville" value="${esc(PR.city||'')}" style="${inpStyle}" onkeydown="if(event.key==='Enter')searchCity()"></p>
   <button class="opt on" onclick="searchCity()">${tx('goSearch')}</button><button class="opt" onclick="clearSearch()">Effacer</button><button class="opt" onclick="findNear()">${tx('orGps')}</button></div><div id="nl"></div>
-  <div class="glass" style="display:none">
-  <div id="sg" style="display:none"><p><input id="sgn" placeholder="${esc(tx('sgName'))}" maxlength="200" style="${inpStyle}"></p>
-  <p><input id="sga" placeholder="${esc(tx('sgAddr'))}" maxlength="300" style="${inpStyle}"></p>
-  <p><input id="sgc" placeholder="${esc(tx('sgCity'))}" maxlength="120" style="${inpStyle}"></p>
-  <input id="sgh" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;opacity:0" aria-hidden="true">
-  <button class="opt" onclick="sgPos()">${tx('sgUsePos')}</button><button class="opt on" onclick="sgSend()">${tx('sgSend')}</button></div></div>`}
+  `}
 let SGPOS=null;
-function toggleSg(){const d=$('#sg');d.style.display=d.style.display==='none'?'block':'none'}
 async function sgPos(){try{SGPOS=await getPos();alert(tx('sgPosOk'))}catch(e){alert(tx('noloc'))}}
 async function sgSend(){const name=$('#sgn').value.trim();if(name.length<2||$('#sgh').value)return;
   const row={name:name.slice(0,200),address:$('#sga').value.trim().slice(0,300)||null,city:$('#sgc').value.trim().slice(0,120)||null,country:$('#qk').value||'',lat:SGPOS?SGPOS.lat:null,lng:SGPOS?SGPOS.lng:null};
