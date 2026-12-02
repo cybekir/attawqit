@@ -20,7 +20,7 @@ const LIM_KM=new URLSearchParams(location.search).get("pro")==="1"?Infinity:3;
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=152,H=(185+B*47)%360;
+(function(){var B=153,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 function ap(h,sa){sa=sa==null?75:sa;var c=[hx(h,sa,12),hx(h,sa*.87,22),hx(h,sa*.93,36),hx(h,sa*.77,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -494,8 +494,8 @@ function bindQibla(){const bt=$('#cmp');
   }catch(e){alert(tx('nocompass'))}};
   qiblaTurn()}
 
-let PR=Object.assign({lang:'fr',h12:false,method:12,fa:12,ia:12,imin:null,asr:1,pos:null,snd:'beep',sndName:'',nf:{on:false,n:{Fajr:true,Sunrise:true,Dhuhr:true,Asr:true,Maghrib:true,Isha:true},a:{Fajr:true,Dhuhr:true,Asr:true,Maghrib:true,Isha:true}}},(()=>{try{return JSON.parse(localStorage.getItem(PK))||{}}catch(e){return {}}})());
-const savePR=()=>{try{localStorage.setItem(PK,JSON.stringify(PR))}catch(e){}};
+let PR=Object.assign({lang:'fr',h12:false,method:12,fa:12,ia:12,imin:null,asr:1,pos:null,snd:'beep',sndName:'',nf:{on:false,n:{Fajr:true,Sunrise:true,Dhuhr:true,Asr:true,Maghrib:true,Isha:true},a:{Fajr:true,Dhuhr:true,Asr:true,Maghrib:true,Isha:true}}},(()=>{try{const _p=JSON.parse(localStorage.getItem(PK))||{};delete _p.cc;return _p}catch(e){return {}}})());
+const savePR=()=>{try{const {cc,...rest}=PR;localStorage.setItem(PK,JSON.stringify(rest))}catch(e){}};
 const TX={
 fr:{pray:'Prière',near:'Mosquées',ann:'Annonces',set:'Réglages',remaining:'Temps restant avant',myloc:'Ma position',welcome:'Bienvenue',onb:'Pour afficher les horaires de prière, utilise ta position ou choisis une mosquée près de chez toi.',usepos:'Utiliser ma position',findm:'Chercher une mosquée',noloc:'Position indisponible. Autorise la localisation dans ton navigateur.',nearT:'Mosquées proches',nearP:'Trouve les mosquées autour de toi grâce à ta position.',find:'Trouver les mosquées proches',searching:'Recherche en cours…',none:'Aucune mosquée trouvée autour de toi.',choose:'Choisir',route:'Itinéraire',needpos:'Active ta position pour calculer la Qibla.',fromMecca:'de la Mecque',flat:'Tiens ton téléphone à plat, ou active la boussole :',compass:'Activer la boussole',qdir:'Direction de la Qibla',lang:'Langue',hfmt:'Format de l’heure',h24:'24 h',h12:'12 h (AM/PM)',mosq:'Mosquée choisie',nomosq:'Aucune : horaires calculés selon ta position.',remove:'Retirer la mosquée',pos:'Position',calc:'Méthode de calcul',calcnote:'S’applique quand aucune mosquée n’est choisie.',org:'Organisme',fajrA:'Angle du Fajr',ishaA:'Angle de l’Isha',ishaMin:'90 min après le Maghrib',asr:'Début du Asr',asr1:'Maliki, Chafi’i, Hanbali',asr2:'Hanafi',custom:'Personnalisé',noann:'Aucune annonce pour le moment.',qibla:'Qibla',iqama:'Iqama'},
 en:{pray:'Prayer',near:'Mosques',ann:'Notices',set:'Settings',remaining:'Time until',myloc:'My location',welcome:'Welcome',onb:'To show prayer times, use your location or pick a mosque near you.',usepos:'Use my location',findm:'Find a mosque',noloc:'Location unavailable. Allow location access in your browser.',nearT:'Nearby mosques',nearP:'Find mosques around you using your location.',find:'Find nearby mosques',searching:'Searching…',none:'No mosque found near you.',choose:'Choose',route:'Directions',needpos:'Enable your location to compute the Qibla.',fromMecca:'from Mecca',flat:'Hold your phone flat, or enable the compass:',compass:'Enable compass',qdir:'Qibla direction',lang:'Language',hfmt:'Time format',h24:'24 h',h12:'12 h (AM/PM)',mosq:'Selected mosque',nomosq:'None: times are computed for your location.',remove:'Remove mosque',pos:'Location',calc:'Calculation method',calcnote:'Applies when no mosque is selected.',org:'Authority',fajrA:'Fajr angle',ishaA:'Isha angle',ishaMin:'90 min after Maghrib',asr:'Asr start',asr1:'Maliki, Shafi’i, Hanbali',asr2:'Hanafi',custom:'Custom',noann:'No notices yet.',qibla:'Qibla',iqama:'Iqama'},
@@ -1031,7 +1031,7 @@ setInterval(async()=>{if(SLUG)await loadRemote(SLUG);else applyPersonal();const 
 setInterval(async()=>{if(SLUG){await loadRemote(SLUG,true);const t=await getTimes();if(t)T=t}},60000);
 try{applyPal()}catch(e){}
 
-;(function(){try{const P=new URLSearchParams(location.search);const q=P.get('q');if(!q)return;PR.city=q;PR.cc=(P.get('c')||(CTRY.includes(PR.cc)?PR.cc:'MA'));savePR();location.hash='#proche';const t=setInterval(()=>{if($('#qc')){clearInterval(t);searchCity()}},200);setTimeout(()=>clearInterval(t),8000)}catch(e){}})();
+;(function(){try{const P=new URLSearchParams(location.search);const q=P.get('q');if(!q)return;PR.city=q;PR.cc=(P.get('c')||(CTRY.includes(PR.cc)?PR.cc:'MA'));savePR();location.hash='#proche';const t=setInterval(()=>{if($('#qc')){clearInterval(t);if($('#qk'))$('#qk').value=(new URLSearchParams(location.search).get('c')||'MA');searchCity()}},200);setTimeout(()=>clearInterval(t),8000)}catch(e){}})();
 </script>
 </body>
 </html>
