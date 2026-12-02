@@ -18,7 +18,7 @@ async function geoAny(q,cc){try{const r=await fetch('https://nominatim.openstree
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=173,H=(185+B*47)%360;
+(function(){var B=174,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 var c=[hx(H,75,12),hx(H,65,22),hx(H,70,36),hx(H,58,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -107,20 +107,55 @@ async function approve(x){let lat=x.lat,lng=x.lng;
   if(lat==null){try{const q=[x.address,x.city].filter(Boolean).join(', ');const gg=await geoAny(q,x.country);if(!gg)throw 0;lat=gg.lat;lng=gg.lng}catch(e){alert('Adresse introuvable : rejette la suggestion ou ajoute-la à la main.');return}}
   const r=await sb.from('mosque_directory').upsert({osm_id:'s-'+x.id,name:x.name,address:x.address,city:x.city,country:x.country,lat,lng},{onConflict:'osm_id'});
   if(r.error){alert(r.error.message);return}await sb.from('mosque_suggestions').delete().eq('id',x.id);loadSug()}
-async function runCity(){const city=$('#cq').value.trim(),cc=$('#ck').value;if(!city){log('Tape le nom d’une ville.');return}
-  busy=true;$('#goc').disabled=true;const out=$('#log');if(out)out.textContent='';
-  try{log('Recherche de '+city+' ('+(C[cc]?C[cc][0]:cc)+')…');
-    let bb=null;try{const jr=await(await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(city)+(cc?'&countrycodes='+cc.toLowerCase():''))).json();if(jr[0]&&jr[0].boundingbox)bb=jr[0].boundingbox.map(Number)}catch(x){}if(!bb){const g0=await geoAny(city,cc);if(!g0){log('Ville introuvable. Vérifie l’orthographe ou choisis une autre ville.');return}const d=0.12;bb=[g0.lat-d,g0.lat+d,g0.lng-d,g0.lng+d]}const [s,n,w,ea]=bb;
-    const q=`[out:json][timeout:90];(nwr["amenity"="place_of_worship"]["religion"="muslim"](${s},${w},${n},${ea});nwr["building"="mosque"](${s},${w},${n},${ea}););out center tags;`;
-    const data=await overpass(q),got=new Map();for(const el of data.elements){const r=toRow(el,cc);if(r)got.set(r.osm_id,r)}
+async function runCity(){
+  const btn=$('#goc');const jl=(t)=>{const p=$('#log');if(!p)return;const h=new Date().toLocaleTimeString('fr-FR');p.textContent+='['+h+'] '+t+'\n';p.scrollTop=p.scrollHeight};
+  const city=($('#cq').value||'').trim(),cc=($('#ck').value||'').trim();
+  const pl=$('#log');if(pl)pl.textContent='';
+  if(!city){jl('Tape le nom d’une ville avant d’importer.');return}
+  if(btn){btn.disabled=true}
+  try{
+    jl('Début : '+city+' ('+cc+')');
+    let bb=null;
+    try{jl('1. Recherche de la zone de la ville (Nominatim)…');
+      const u='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(city)+(cc?'&countrycodes='+cc.toLowerCase():'');
+      const r=await fetch(u);jl('   réponse Nominatim : HTTP '+r.status);
+      const jr=await r.json();if(jr[0]&&jr[0].boundingbox){bb=jr[0].boundingbox.map(Number);jl('   zone trouvée : '+bb.join(', '))}else{jl('   zone non trouvée dans Nominatim')}
+    }catch(x){jl('   erreur Nominatim : '+x.message)}
+    if(!bb){jl('2. Recherche du point de la ville (secours)…');
+      const g0=await geoAny(city,cc);
+      if(!g0){jl('Ville introuvable. Vérifie l’orthographe ou choisis une autre ville.');return}
+      const d=0.12;bb=[g0.lat-d,g0.lat+d,g0.lng-d,g0.lng+d];jl('   point trouvé, zone de secours : '+bb.map(x=>x.toFixed(3)).join(', '))}
+    const [s,n,w,ea]=bb;
+    const q='[out:json][timeout:90];(nwr["amenity"="place_of_worship"]["religion"="muslim"]('+s+','+w+','+n+','+ea+');nwr["building"="mosque"]('+s+','+w+','+n+','+ea+'););out center tags;';
+    jl('3. Recherche des mosquées sur OpenStreetMap…');
+    let data=null;
+    for(const u of ['/api/overpass','https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter']){
+      try{jl('   essai : '+u);
+        const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)});
+        jl('   réponse : HTTP '+r.status);
+        if(!r.ok)continue;const j=await r.json();if(j&&j.elements){data=j;break}
+      }catch(x){jl('   erreur : '+x.message)}
+    }
+    if(!data){jl('Aucun serveur OpenStreetMap n’a répondu. Réessaie dans quelques minutes.');return}
+    const got=new Map();
+    for(const el of data.elements){try{const row=toRow(el,cc);if(row)got.set(row.osm_id,row)}catch(x){jl('   élément ignoré : '+x.message)}}
     const rows=[...got.values()];
-    if(!rows.length){log('Aucune mosquée trouvée à '+city+' sur OpenStreetMap. Rien n’a été importé.');return}
-    const r=await sb.from('mosque_directory').upsert(rows,{onConflict:'osm_id'});
-    if(r.error){log('Erreur pendant l’import : '+r.error.message);return}
-    log('Import terminé : '+rows.length+' mosquée(s) importée(s) pour '+city+'.');
+    jl('   '+data.elements.length+' élément(s) reçu(s), '+rows.length+' mosquée(s) distincte(s)');
+    if(!rows.length){jl('Aucune mosquée à importer pour '+city+'.');return}
+    jl('4. Enregistrement dans la base (lots de 200)…');
+    let ok=0;
+    for(let i=0;i<rows.length;i+=200){
+      const lot=rows.slice(i,i+200);
+      const r=await sb.from('mosque_directory').upsert(lot,{onConflict:'osm_id'});
+      if(r.error){jl('   ERREUR base : '+r.error.message+(r.error.details?' ('+r.error.details+')':''));jl('   exemple de ligne : '+JSON.stringify(lot[0]).slice(0,300));return}
+      ok+=lot.length;jl('   lot enregistré : '+ok+'/'+rows.length)
+    }
+    jl('TERMINÉ : '+ok+' mosquée(s) enregistrée(s) pour '+city+'.');
     if(typeof showCount==='function')showCount();
-  }catch(er){log('Erreur : '+er.message)}
-  finally{busy=false;const _b=$('#goc');if(_b)_b.disabled=false}}
+  }catch(er){jl('ERREUR INATTENDUE : '+er.message)}
+  finally{if(btn)btn.disabled=false}
+}
+
 async function init(){const {data}=await sb.auth.getSession();U=data.session&&data.session.user;U?home():login()}
 function login(){const ao0=document.getElementById('adminOnly');if(ao0)ao0.style.display='none';app.innerHTML=`<div style="text-align:center;margin:4px 0 10px"><a href="admin.html" aria-label="Accueil" style="display:inline-block;line-height:0;text-decoration:none"><img src="attawqit-logo.png" alt="Attawqit" style="width:84px;height:84px;border-radius:10px;object-fit:cover"></a></div><h1>Attawqit — administration du site</h1><div class="card"><label>E-mail</label><input id="e" type="email"><label>Mot de passe</label><input id="p" type="password"><button id="in">Connexion</button></div>`;
   $('#in').onclick=async()=>{const {error}=await sb.auth.signInWithPassword({email:$('#e').value.trim(),password:$('#p').value});error?alert(error.message):init()}}
