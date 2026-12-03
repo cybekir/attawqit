@@ -18,7 +18,7 @@ async function geoAny(q,cc){try{const r=await fetch('https://nominatim.openstree
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#062f3a">
 <script>/* Attawqit : la teinte du décor change à chaque version (repère visuel du déploiement) */
-(function(){var B=194,H=(185+B*47)%360;
+(function(){var B=195,H=(185+B*47)%360;
 function hx(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}return '#'+f(0)+f(8)+f(4)}
 var c=[hx(H,75,12),hx(H,65,22),hx(H,70,36),hx(H,58,49)],r=document.documentElement.style;
 r.setProperty('--c1',c[0]);r.setProperty('--c2',c[1]);r.setProperty('--c3',c[2]);r.setProperty('--c4',c[3]);r.setProperty('--c1a',c[0]+'cc');
@@ -572,4 +572,4 @@ init();
     return true};
   let tries=0;const iv=setInterval(()=>{if(tryHook()||++tries>50)clearInterval(iv)},200);
 })();</script>
-<style>body{padding-bottom:72px!important}</style><div style="position:fixed;left:0;right:0;bottom:0;padding:10px;text-align:center;background:#1b1338f2;z-index:60;border-top:1px solid #ffffff33"><button type="button" onclick="sb.auth.signOut().then(()=>location.reload())" style="min-height:44px;padding:10px 18px;border-radius:12px;border:1px solid #ffffff44;background:#ffffff1a;color:#f3eefc;font-weight:700">Déconnexion</button></div></body></html>
+<div id="logout-zone" style="text-align:center;margin:28px 0 12px"><button type="button" onclick="sb.auth.signOut().then(()=>location.reload())" style="min-height:44px;padding:10px 18px;border-radius:12px;border:1px solid #ffffff44;background:#ffffff1a;color:#f3eefc;font-weight:700">Déconnexion</button></div><style>body{padding-bottom:84px}#logout-bar{position:fixed!important;left:0;right:0;bottom:0;display:flex!important;justify-content:center;padding:10px;background:#1b1338;z-index:99999;border-top:1px solid #ffffff44}#logout-bar button{width:auto}</style><div id="logout-bar"><button type="button" onclick="sb.auth.signOut().then(()=>location.reload())" style="min-height:44px;padding:10px 18px;border-radius:12px;border:1px solid #ffffff44;background:#ffffff1a;color:#f3eefc;font-weight:700">Déconnexion</button></div></body></html>
